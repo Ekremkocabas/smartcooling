@@ -106,7 +106,7 @@ function vragen(f) {
     const key = k.toLowerCase().replace(/_/g, " ");
     const val = clean(v);
     let m;
-    if (/hoeveel ruimtes|aantal ruimtes|hoeveel airco/.test(key)) o.aantal = (val.match(/\d+/) || [val])[0];
+    if (/hoeveel ruimtes|aantal ruimtes|hoeveel airco/.test(key)) { o.aantal = (val.match(/\d+/) || [val])[0]; o.meer = /\d\s*(of|en)\s*meer|meer dan|\+/i.test(val); }
     else if ((m = key.match(/ruimte\s*(\d)/))) {
       if (leeg(val)) continue;
       const r = (kamer[m[1]] = kamer[m[1]] || {});
@@ -142,7 +142,8 @@ function toPayload(lead, formName) {
       email: get(f, "email"), telefoon: get(f, "phone"),
       straat: get(f, "street"), postcode: get(f, "zip"), gemeente: gemeenteVan(f),
       systeem: titel,
-      aantal: q.aantal ? `${q.aantal} ${Number(q.aantal) === 1 ? "ruimte" : "ruimtes"}` : "",
+      // "4 of meer" in het formulier blijft "4 of meer ruimtes" (het formulier vraagt maar 3 groottes)
+      aantal: q.aantal ? `${q.aantal}${q.meer ? " of meer" : ""} ${Number(q.aantal) === 1 && !q.meer ? "ruimte" : "ruimtes"}` : "",
       ruimtes_m2: q.ruimtes.join("\n"),
       plaatsingsdatum: q.plaatsing, belmoment: q.belmoment,
       bericht,
