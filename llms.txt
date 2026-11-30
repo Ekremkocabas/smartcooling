@@ -10,7 +10,7 @@
 - Merken: enkel topmerken, breed gamma voor elk budget: Mitsubishi Heavy (Diamond Hyper, Premium, Smart Plus, Diamond vloermodel), Mitsubishi Electric (MSZ-HR, MSZ-AY, MSZ-LN), LG (ARTCOOL AI Air Mirror, Deluxe AI, Standard Plus, DUALCOOL WZ, vloermodel), Daikin (Perfera, Comfora, Sensira), Tosot by Gree (Clivia, Pular), Nuova Infinity AI Smart, Nuova Polar monoblocks (Polar+ 25, Polar Tower, Polar Pro 40), en alle andere topmerken op aanvraag.
 - Prijs: single split vanaf € 1.350 incl. btw en plaatsing; vaste prijs na gratis plaatsbezoek voor single split, multisplit en monoblock.
 - Werkwijze: gratis plaatsbezoek → richtprijs binnen 3 dagen (streefdoel) → vaste offerte na plaatsbezoek → plaatsing meestal binnen 2 weken → onderhoudsservice vanaf oktober 2027.
-- Garantie: fabrieksgarantie van de fabrikant + installatiegarantie van Smart Cooling.
+- Garantie: fabrieksgarantie van de fabrikant + installatiegarantie van Smart Cooling. Een garantieaanvraag verloopt uitsluitend via het formulier op https://smartcooling.be/garantie/ (foto van de foutcode of het defect, merk, model, serienummer, aankoop-/installatiedatum, factuur of factuurnummer en de factuur van het jaarlijks onderhoud).
 - Btw: 6 % op toestel én plaatsing bij privéwoningen (sinds 2026 ook woningen jonger dan 10 jaar, tot eind 2030); bedrijven 21 %.
 - Aircocheck: online advies in 2 minuten (https://smartcooling.be/aircocheck/): vermogen per ruimte, systeemadvies, contact binnen 1 werkdag.
 - Google-score: 5,0 op 5 (Google reviews).
@@ -27,4 +27,5 @@
 - [Werkgebied, 79 gemeenten](https://smartcooling.be/werkgebied/), bv. [Hasselt](https://smartcooling.be/airco/hasselt/), [Genk](https://smartcooling.be/airco/genk/), [Beringen](https://smartcooling.be/airco/beringen/), [Leuven](https://smartcooling.be/airco/leuven/), [Mol](https://smartcooling.be/airco/mol/)
 - [FAQ](https://smartcooling.be/faq/)
 - [Blog](https://smartcooling.be/blog/): wat kost een airco, airco of warmtepomp, vergunning buitenunit Vlaanderen, premies 2026
+- [Garantie aanvragen](https://smartcooling.be/garantie/): garantieformulier en garantievoorwaarden in het kort
 - [Contact](https://smartcooling.be/contact/)

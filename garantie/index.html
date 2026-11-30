@@ -14,7 +14,7 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
 <title>Garantie aanvragen | Smart Cooling</title>
 <meta name="description" content="Garantievraag over uw airco? Vraag de garantie aan via één formulier: foto van de foutcode of het defect, merk, model, serienummer en factuur.">
 <link rel="canonical" href="https://smartcooling.be/garantie/">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Smart Cooling"><meta property="og:locale" content="nl_BE">
 <meta property="og:title" content="Garantie aanvragen | Smart Cooling"><meta property="og:description" content="Garantievraag over uw airco? Vraag de garantie aan via één formulier: foto van de foutcode of het defect, merk, model, serienummer en factuur."><meta property="og:url" content="https://smartcooling.be/garantie/"><meta property="og:image" content="https://smartcooling.be/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Garantie aanvragen | Smart Cooling"><meta name="twitter:description" content="Garantievraag over uw airco? Vraag de garantie aan via één formulier: foto van de foutcode of het defect, merk, model, serienummer en factuur."><meta name="twitter:image" content="https://smartcooling.be/assets/og-image.jpg">
@@ -63,7 +63,12 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
 .fok{text-align:center;padding:14px 0}
 .fok:focus{outline:none}
 .fok .tick{width:56px;height:56px;border-radius:50%;background:rgba(70,180,232,.15);color:var(--ice-d);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
-.demo{background:#FFF4E8;border-bottom:1px solid #F5C89A;color:var(--ink);font-size:.85rem;text-align:center;padding:8px 16px}
+.gform .vrij{background:rgba(70,180,232,.1);border:1px solid var(--ice);border-radius:10px;padding:10px 12px;font-size:.88rem;font-weight:600;margin:0 0 12px}
+.gform .vrij[hidden]{display:none}
+.gform .bezig{font-size:.88rem;font-weight:600;color:var(--ink2);text-align:center;margin:10px 0 0}
+.gform .bezig:empty{display:none}
+.gform button[disabled]{opacity:.6;cursor:default}
+.gform noscript .fsum{display:block}
 .glist{padding-left:1.1em;margin:.6em 0 0}
 .glist li{margin-bottom:.5em}
 @media(max-width:520px){.gform .row{grid-template-columns:1fr}}
@@ -93,9 +98,6 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
   </nav>
 </header>
 <main>
-<!-- VOORBEELD: deze balk verwijderen bij het live zetten -->
-<div class="demo"><b>Voorbeeldpagina ter goedkeuring.</b> Het formulier is volledig bedienbaar, maar verstuurt nog niets.</div>
-
 <section class="hero sm"><div class="bg"><img src="/assets/airco-woonkamer.webp?v=20261008a" alt="" width="755" height="400"></div><div class="wrap"><h1>Garantie aanvragen</h1><p class="lead">Een foutcode of een defect aan uw airco? Meld het via één formulier, met een foto en de gegevens van uw toestel. Zo kunnen wij uw aanvraag meteen goed behandelen.</p><div class="acts"><a href="#aanvraag" class="btn p lg">Garantie aanvragen</a><a href="#zo-werkt-het" class="btn s lg">Zo werkt het</a></div></div></section>
 <nav class="crumbs" aria-label="Kruimelpad"><div class="wrap"><ol><li><a href="/">Home</a></li><li aria-current="page">Garantie</li></ol></div></nav>
 
@@ -110,7 +112,8 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
 <div class="card">
   <h3>Voorwaarde: jaarlijks onderhoud</h3>
   <p>Om aanspraak te maken op garantie moet het toestel jaarlijks onderhouden worden door een F-gas gecertificeerde technieker van een erkend koeltechnisch bedrijf.</p>
-  <p>De klant legt op eenvoudige vraag de factuur van dit jaarlijkse onderhoud voor. Zonder aantoonbaar jaarlijks onderhoud vervalt elke garantie op goede werking en levensduur.</p>
+  <p>Bij elke garantieaanvraag legt u de factuur van dit jaarlijkse onderhoud voor, met daarop het certificaatnummer van de F-gas gecertificeerde technieker of van het erkende koeltechnisch bedrijf. Zonder deze factuur vervalt elke garantie op goede werking en levensduur.</p>
+  <p>Is uw toestel minder dan 12 maanden geleden geplaatst? Dan is nog geen onderhoudsfactuur vereist.</p>
   <p class="small">Zie punt 5 van de <a href="/algemene-voorwaarden/">algemene voorwaarden</a>.</p>
 </div>
 </div></section>
@@ -120,7 +123,7 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
   <h2>Uw garantieaanvraag in 4 stappen</h2>
   <div class="grid c4 steps" style="margin-top:28px">
     <div class="card"><h3>Maak foto's</h3><p class="small">Neem een foto van de foutcode op het toestel of de afstandsbediening, of van het defecte onderdeel. Neem ook een foto van het typeplaatje (merk, model, serienummer).</p></div>
-    <div class="card"><h3>Vul het formulier in</h3><p class="small">Geef de gegevens van uw toestel, de aankoop- of installatiedatum en uw factuur of factuurnummer door, samen met de foto's.</p></div>
+    <div class="card"><h3>Vul het formulier in</h3><p class="small">Geef de gegevens van uw toestel, de aankoop- of installatiedatum, uw factuur of factuurnummer en de factuur van het jaarlijks onderhoud door, samen met de foto's.</p></div>
     <div class="card"><h3>Wij bekijken uw aanvraag</h3><p class="small">Wij kijken uw aanvraag na en nemen contact met u op.</p></div>
     <div class="card"><h3>Garantie en bezoek</h3><p class="small">Indien nodig dienen wij de garantie in bij de fabrikant of leverancier en plannen wij een bezoek in.</p></div>
   </div>
@@ -135,15 +138,15 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
     <li><b>Foto van het typeplaatje</b> met merk, model en serienummer. Het typeplaatje staat op de binnen- of buitenunit.</li>
     <li><b>Aankoop- of installatiedatum</b> van uw toestel.</li>
     <li><b>Uw factuur</b> (pdf of foto) of het factuurnummer.</li>
+    <li><b>Factuur van het jaarlijks onderhoud</b> (pdf of foto) met het certificaatnummer van de technieker of het bedrijf. Niet nodig als uw toestel minder dan 12 maanden geleden geplaatst is.</li>
   </ul>
   <div class="card" style="margin-top:22px"><h3>Wat is het typeplaatje?</h3><p>Het typeplaatje is de sticker met het merk, het model en het serienummer van uw toestel. U vindt het op de binnen- of buitenunit. Maak er een scherpe, goed leesbare foto van.</p></div>
 </div>
 <div class="form gform" id="aanvraag">
   <h2 style="font-size:1.5rem" id="aanvraag-titel">Garantie aanvragen</h2>
   <p class="small" style="margin-bottom:16px">Velden met een * zijn verplicht.</p>
-  <form name="garantie" method="POST" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" action="/bedankt/" aria-labelledby="aanvraag-titel">
-    <input type="hidden" name="form-name" value="garantie">
-    <input type="hidden" name="bron_pagina" value="Garantie">
+  <noscript><p class="fsum">Dit formulier werkt alleen met JavaScript. Schakel JavaScript in uw browser in en laad de pagina opnieuw.</p></noscript>
+  <form name="garantie" method="POST" action="/.netlify/functions/garantie" aria-labelledby="aanvraag-titel">
     <p class="hp"><label>Niet invullen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
     <div class="fsum" id="g-sum" role="alert" tabindex="-1" hidden></div>
 
@@ -159,15 +162,23 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
       <div class="fld"><label for="g-model">Model *</label><input required type="text" id="g-model" name="model" autocomplete="off" aria-describedby="g-model-err"><span class="ferr" id="g-model-err"></span></div>
     </div>
     <div class="row">
-      <div class="fld"><label for="g-serie">Serienummer</label><input type="text" id="g-serie" name="serienummer" autocomplete="off" aria-describedby="g-serie-hint"><span class="hint" id="g-serie-hint">Staat op het typeplaatje van de binnen- of buitenunit.</span></div>
-      <div class="fld"><label for="g-datum">Aankoop-/installatiedatum *</label><input required type="date" id="g-datum" name="aankoop_installatiedatum" aria-describedby="g-datum-err"><span class="ferr" id="g-datum-err"></span></div>
+      <div class="fld"><label for="g-serie">Serienummer *</label><input required type="text" id="g-serie" name="serienummer" autocomplete="off" aria-describedby="g-serie-hint g-serie-err"><span class="hint" id="g-serie-hint">Staat op het typeplaatje van de binnen- of buitenunit.</span><span class="ferr" id="g-serie-err"></span></div>
+      <div class="fld"><label for="g-datum">Aankoop-/installatiedatum *</label><input required type="date" id="g-datum" name="datum" aria-describedby="g-datum-err"><span class="ferr" id="g-datum-err"></span></div>
     </div>
 
     <fieldset id="g-factuur" aria-describedby="g-factuur-hint g-factuur-err">
       <legend>Factuur * <span style="font-weight:400">(één van beide volstaat)</span></legend>
       <div class="fld"><label for="g-factuurnr">Factuurnummer</label><input type="text" id="g-factuurnr" name="factuurnummer" autocomplete="off"></div>
       <p class="of">of</p>
-      <div class="fld"><label for="g-factuurbestand">Factuur opladen (pdf of foto)</label><input type="file" id="g-factuurbestand" name="factuur" accept="application/pdf,image/*"><span class="hint" id="g-factuur-hint">Geen factuur bij de hand? Vul het factuurnummer in, dan zoeken wij ze op.</span><span class="ferr" id="g-factuur-err"></span></div>
+      <div class="fld"><label for="g-factuurbestand">Factuur opladen (pdf of foto)</label><input type="file" id="g-factuurbestand" name="factuur" accept="application/pdf,image/*"><span class="hint" id="g-factuur-hint">Geen factuur bij de hand? Vul het factuurnummer in, dan zoeken wij ze op. Een pdf mag maximaal 1,5 MB zijn.</span><span class="ferr" id="g-factuur-err"></span></div>
+    </fieldset>
+
+    <fieldset id="g-onderhoud">
+      <legend>Jaarlijks onderhoud <span id="g-onderhoud-ster">*</span></legend>
+      <p class="hint" id="g-onderhoud-hint" style="margin:0 0 12px">Zonder aantoonbaar jaarlijks onderhoud door een F-gas gecertificeerde technieker vervalt de garantie (zie punt 5 van de <a href="/algemene-voorwaarden/" target="_blank" rel="noopener">voorwaarden</a>).</p>
+      <p class="vrij" id="g-onderhoud-vrij" role="status" hidden>Uw toestel is minder dan 12 maanden geleden geplaatst: er is nog geen jaarlijks onderhoud geweest. Deze twee velden hoeft u niet in te vullen.</p>
+      <div class="fld"><label for="g-onderhoudbestand">Factuur van het jaarlijks onderhoud (pdf of foto) <span class="ster">*</span></label><input type="file" id="g-onderhoudbestand" name="onderhoudsfactuur" accept="application/pdf,image/*" aria-describedby="g-onderhoud-hint g-onderhoudbestand-hint g-onderhoudbestand-err"><span class="hint" id="g-onderhoudbestand-hint">Een pdf mag maximaal 1,5 MB zijn.</span><span class="ferr" id="g-onderhoudbestand-err"></span></div>
+      <div class="fld"><label for="g-certificaat">Certificaatnummer van de technieker of het bedrijf op die factuur <span class="ster">*</span></label><input type="text" id="g-certificaat" name="certificaatnummer" autocomplete="off" aria-describedby="g-certificaat-err"><span class="ferr" id="g-certificaat-err"></span></div>
     </fieldset>
 
     <div class="fld"><label for="g-probleem">Omschrijving van het probleem *</label><textarea required rows="4" id="g-probleem" name="probleem" placeholder="Wat gebeurt er, sinds wanneer en bij welke unit?" aria-describedby="g-probleem-err"></textarea><span class="ferr" id="g-probleem-err"></span></div>
@@ -178,7 +189,7 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
       <div class="pick" id="g-fotos-box">
         <input class="vh" type="file" id="g-fotos" name="fotos" accept="image/*" multiple tabindex="-1" aria-hidden="true">
         <button type="button" class="btn s" id="g-fotos-btn" aria-describedby="g-fotos-hint g-fotos-err">Foto's kiezen</button>
-        <span class="hint" id="g-fotos-hint">Foto van de foutcode of het defect én van het typeplaatje. Maximaal 6 foto's, elk maximaal 8 MB.</span>
+        <span class="hint" id="g-fotos-hint">Foto van de foutcode of het defect én van het typeplaatje. Maximaal 6 foto's.</span>
         <ul class="flist" id="g-fotos-list" aria-label="Gekozen foto's"></ul>
         <span class="vh" id="g-fotos-live" aria-live="polite"></span>
       </div>
@@ -187,23 +198,17 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
 
     <div class="fld"><label class="chk" for="g-privacy"><input required type="checkbox" id="g-privacy" name="akkoord_privacy" value="ja" aria-describedby="g-privacy-err"><span>Ik ga akkoord met de <a href="/privacy/" target="_blank" rel="noopener">privacyverklaring</a>. *</span></label><span class="ferr" id="g-privacy-err"></span></div>
 
-    <button type="submit" class="btn p lg">Aanvraag versturen</button>
-    <p class="note">Uw gegevens en foto's gebruiken wij enkel om uw garantieaanvraag te behandelen.</p>
+    <button type="submit" class="btn p lg" id="g-verstuur">Aanvraag versturen</button>
+    <p class="bezig" id="g-bezig" role="status" aria-live="polite"></p>
+    <p class="note">Uw gegevens, foto's en facturen gebruiken wij enkel om uw garantieaanvraag te behandelen.</p>
   </form>
   <div class="fok" id="g-ok" role="status" tabindex="-1" hidden>
     <div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
-    <h2 style="font-size:1.5rem">Bedankt, uw garantieaanvraag is genoteerd</h2>
+    <h2 style="font-size:1.5rem">Bedankt, uw garantieaanvraag is verstuurd</h2>
     <p>Wij bekijken uw aanvraag en nemen contact met u op. Indien nodig dienen wij de garantie in bij de fabrikant of leverancier en plannen wij een bezoek in.</p>
-    <p class="small">Voorbeeldpagina: er werd niets verstuurd.</p>
     <p style="margin-top:18px"><a href="/" class="btn s">Terug naar home</a></p>
   </div>
 </div></div></section>
-
-<section class="sec alt"><div class="wrap" style="text-align:center;max-width:680px">
-  <h2>Liever bellen of mailen?</h2>
-  <p>U bereikt ons op werkdagen van 9 tot 17 u op <a href="tel:+32470961121">0470 96 11 21</a> of via <a href="mailto:info@smartcooling.be">info@smartcooling.be</a>. Hou het merk, het model en het serienummer van uw toestel bij de hand.</p>
-  <p style="margin-top:20px"><a href="tel:+32470961121" class="btn p">0470 96 11 21</a> <a href="mailto:info@smartcooling.be" class="btn s">info@smartcooling.be</a></p>
-</div></section>
 </main>
 
 <footer class="ftr">
@@ -212,32 +217,54 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
       <div><a href="/" class="flogo"><img src="/assets/logo.png?v=20261008a" alt="Smart Cooling" width="426" height="168" loading="lazy"></a>
         <p>Smart Cooling is de airco-afdeling van Smart Tech BV. Erkend koeltechnisch bedrijf (ENREF/03568), enkel F-gas gecertificeerde techniekers, bijna alle topmerken, actief in heel Limburg en een straal van ± 80 km rond Heusden-Zolder.</p>
         <p><a href="tel:+32470961121">0470 96 11 21</a> · <a href="https://wa.me/32470961121?text=Hallo%20Smart%20Cooling%2C%20ik%20wil%20graag%20een%20offerte%20voor%20een%20airco." rel="noopener" target="_blank">WhatsApp</a> · <a href="/contact/#offerte">Offerte aanvragen</a><br><a href="mailto:info@smartcooling.be">info@smartcooling.be</a><br>Lochtemanweg 96/10, 3550 Heusden-Zolder<br>BTW BE 0747.880.094</p></div>
-      <div><h4>Diensten</h4><ul><li><a href="/airco-installatie/">Airco-installatie</a></li><li><a href="/monoblock-airco/">Monoblock zonder buitenunit</a></li><li><a href="/airco-bedrijven/">Airco voor bedrijven</a></li><li><a href="/airco-onderhoud/">Onderhoud &amp; herstelling</a></li><li><a href="/realisaties/">Realisaties</a></li><li><a href="/faq/">Veelgestelde vragen</a></li></ul></div>
+      <div><h4>Diensten</h4><ul><li><a href="/airco-installatie/">Airco-installatie</a></li><li><a href="/monoblock-airco/">Monoblock zonder buitenunit</a></li><li><a href="/airco-bedrijven/">Airco voor bedrijven</a></li><li><a href="/airco-onderhoud/">Onderhoud &amp; herstelling</a></li><li><a href="/realisaties/">Realisaties</a></li><li><a href="/faq/">Veelgestelde vragen</a></li><li><a href="/garantie/">Garantie aanvragen</a></li></ul></div>
       <div><h4>Merken</h4><ul><li><a href="/mitsubishi-heavy-airco/">Mitsubishi Heavy</a></li><li><a href="/mitsubishi-electric-airco/">Mitsubishi Electric</a></li><li><a href="/lg-airco/">LG</a></li><li><a href="/daikin-airco/">Daikin</a></li><li><a href="/nuova-airco/">Nuova</a></li><li><a href="/tosot-airco/">Tosot</a></li><li><a href="/toestellen/">Alle toestellen</a></li><li><a href="/aircocheck/">Aircocheck</a></li><li><a href="/blog/">Blog &amp; advies</a></li></ul></div>
       <div><h4>Airco in uw buurt</h4><ul><li><a href="/airco/heusden-zolder/">Airco Heusden-Zolder</a></li><li><a href="/airco/zonhoven/">Airco Zonhoven</a></li><li><a href="/airco/hasselt/">Airco Hasselt</a></li><li><a href="/airco/houthalen-helchteren/">Airco Houthalen-Helchteren</a></li><li><a href="/airco/lummen/">Airco Lummen</a></li><li><a href="/airco/beringen/">Airco Beringen</a></li><li><a href="/airco/herk-de-stad/">Airco Herk-de-Stad</a></li><li><a href="/airco/diepenbeek/">Airco Diepenbeek</a></li><li><a href="/airco/alken/">Airco Alken</a></li><li><a href="/airco/halen/">Airco Halen</a></li><li><a href="/airco/genk/">Airco Genk</a></li><li><a href="/airco/leopoldsburg/">Airco Leopoldsburg</a></li><li><a href="/werkgebied/">Alle gemeenten →</a></li></ul></div>
     </div>
-    <div class="btm"><span>© 2026 Smart Tech BV · Smart Cooling. Alle rechten voorbehouden.</span><span><a href="/privacy/">Privacy</a> · <a href="/algemene-voorwaarden/">Algemene voorwaarden</a> · <a href="/contact/">Contact</a></span><span class="social"><a href="https://www.facebook.com/smartcooling.be/" rel="noopener" target="_blank" aria-label="Facebook"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4 1.7-4 4.3V10H7v4h3v8h4v-8h3l.6-4H14V8.6c0-.4.2-.6.6-.6z"/></svg></a><a href="https://www.instagram.com/smartcooling.be/" rel="noopener" target="_blank" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.linkedin.com/company/smartcooling" rel="noopener" target="_blank" aria-label="LinkedIn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4v12H4zM6 3a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 6 3zm5 6h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3V21h-4z"/></svg></a></span></div>
+    <div class="btm"><span>© 2026 Smart Tech BV · Smart Cooling. Alle rechten voorbehouden.</span><span><a href="/privacy/">Privacy</a> · <a href="/algemene-voorwaarden/">Algemene voorwaarden</a> · <a href="/garantie/">Garantie</a> · <a href="/contact/">Contact</a></span><span class="social"><a href="https://www.facebook.com/smartcooling.be/" rel="noopener" target="_blank" aria-label="Facebook"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4 1.7-4 4.3V10H7v4h3v8h4v-8h3l.6-4H14V8.6c0-.4.2-.6.6-.6z"/></svg></a><a href="https://www.instagram.com/smartcooling.be/" rel="noopener" target="_blank" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.linkedin.com/company/smartcooling" rel="noopener" target="_blank" aria-label="LinkedIn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4v12H4zM6 3a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 6 3zm5 6h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3V21h-4z"/></svg></a></span></div>
   </div>
 </footer>
 <nav class="mbar" aria-label="Snel contact"><a href="tel:+32470961121"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Bellen</a><a href="https://wa.me/32470961121?text=Hallo%20Smart%20Cooling%2C%20ik%20wil%20graag%20een%20offerte%20voor%20een%20airco." class="w" rel="noopener" target="_blank"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>WhatsApp</a><a href="#aanvraag" class="p"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>Garantie</a></nav>
 <script>
-/* Garantieformulier: validatie, foto's kiezen/verwijderen. VOORBEELD: verstuurt nog niets (zie DEMO). */
+/* Garantieformulier: validatie, foto's verkleinen in de browser en versturen naar /.netlify/functions/garantie */
 (function(){
-  var DEMO = true;            // true = niets versturen, enkel bedankmelding tonen
-  var MAX_FOTOS = 6, MAX_MB = 8, MAX_BYTES = MAX_MB * 1024 * 1024;
+  var MAX_FOTOS = 6;
+  var MAX_ORIGINEEL = 30 * 1048576;   // per gekozen foto, vóór het verkleinen
+  var MAX_PDF = 1.5 * 1048576;        // pdf's gaan ongewijzigd mee
+  var MAX_TOTAAL = 3.75 * 1048576;    // alles samen na het verkleinen (functie-limiet ± 6 MB, base64 inbegrepen)
+  // langste zijde in px + JPEG-kwaliteit; eerst proberen we de beste, kleiner als het geheel anders te zwaar is
+  var NIVEAUS = [[1600, .8], [1400, .74], [1200, .68], [1000, .62], [800, .56], [640, .5]];
   var box = document.getElementById("aanvraag"); if (!box) return;
   var form = box.querySelector("form"), sum = document.getElementById("g-sum"), ok = document.getElementById("g-ok");
   var $ = function(id){ return document.getElementById(id); };
-  var fotos = [], geprobeerd = false;
+  var fotos = [], geprobeerd = false, bezig = false;
   form.setAttribute("novalidate", "");
   var vandaag = new Date(); vandaag = new Date(vandaag.getTime() - vandaag.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $("g-datum").setAttribute("max", vandaag);
 
   function grootte(b){ return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " kB"; }
+  function isPdf(f){ return f.type === "application/pdf" || /\.pdf$/i.test(f.name); }
+  function isFoto(f){ return /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp|gif|bmp)$/i.test(f.name); }
   function zet(el, errId, msg){
     var e = $(errId); e.textContent = msg || "";
     if (el) { if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid"); }
     return !msg;
+  }
+  /* Minder dan 12 maanden geleden geplaatst: nog geen jaarlijks onderhoud (zelfde regel als in de functie). */
+  function onderhoudVrij(){
+    var v = $("g-datum").value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > vandaag) return false;
+    var d = new Date(v + "T12:00:00Z"), dag = d.getUTCDate();
+    d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 12);
+    d.setUTCDate(Math.min(dag, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));
+    return d.toISOString().slice(0, 10) > vandaag;
+  }
+  function toonOnderhoud(){
+    var vrij = onderhoudVrij();
+    $("g-onderhoud-vrij").hidden = !vrij;
+    $("g-onderhoud-ster").textContent = vrij ? "(nog niet verplicht)" : "*";
+    $("g-onderhoud-ster").style.fontWeight = vrij ? "400" : "";
+    $("g-onderhoud").querySelectorAll(".ster").forEach(function(s){ s.textContent = vrij ? "" : "*"; });
+    if (vrij || geprobeerd) { checkOnderhoudBestand(); checkCertificaat(); }
   }
   var regels = {
     "g-naam": function(v){ return v.length < 2 ? "Vul uw naam in." : ""; },
@@ -246,19 +273,33 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
     "g-adres": function(v){ return v.length < 5 ? "Vul het adres in waar het toestel geplaatst is." : ""; },
     "g-merk": function(v){ return !v ? "Kies het merk van uw toestel." : ""; },
     "g-model": function(v){ return !v ? "Vul het model in. U vindt het op het typeplaatje." : ""; },
+    "g-serie": function(v){ return v.length < 3 ? "Vul het serienummer in. U vindt het op het typeplaatje." : ""; },
     "g-datum": function(v){ return !v ? "Vul de aankoop- of installatiedatum in." : v > vandaag ? "De datum kan niet in de toekomst liggen." : ""; },
     "g-probleem": function(v){ return v.length < 10 ? "Omschrijf kort het probleem (minstens 10 tekens)." : ""; }
   };
   function checkVeld(id){ var el = $(id); return zet(el, id + "-err", regels[id](el.value.trim())); }
+  function bestandFout(f, wat){
+    if (!f) return "";
+    if (isPdf(f)) return f.size > MAX_PDF ? "Deze pdf is te groot (" + grootte(f.size) + "). Een pdf mag maximaal 1,5 MB zijn. Tip: maak een foto van " + wat + " en laad die op." : "";
+    if (!isFoto(f)) return "Dit bestand moet een pdf of een foto zijn.";
+    return f.size > MAX_ORIGINEEL ? "Deze foto is te groot (" + grootte(f.size) + "). Maximaal 30 MB." : "";
+  }
   function checkFactuur(){
-    var nr = $("g-factuurnr").value.trim(), f = $("g-factuurbestand").files[0], msg = "";
-    if (f && !/^(application\/pdf|image\/)/.test(f.type) && !/\.(pdf|jpe?g|png|heic|heif|webp)$/i.test(f.name)) msg = "De factuur moet een pdf of een foto zijn.";
-    else if (f && f.size > MAX_BYTES) msg = "De factuur is te groot (" + grootte(f.size) + "). Maximaal " + MAX_MB + " MB.";
-    else if (!nr && !f) msg = "Vul het factuurnummer in of laad uw factuur op. Eén van beide volstaat.";
+    var nr = $("g-factuurnr").value.trim(), f = $("g-factuurbestand").files[0];
+    var msg = bestandFout(f, "de factuur") || (!nr && !f ? "Vul het factuurnummer in of laad uw factuur op. Eén van beide volstaat." : "");
     $("g-factuur").classList.toggle("bad", !!msg);
     var doel = f ? $("g-factuurbestand") : $("g-factuurnr"), ander = f ? $("g-factuurnr") : $("g-factuurbestand");
     ander.removeAttribute("aria-invalid"); if (msg) doel.setAttribute("aria-invalid", "true"); else doel.removeAttribute("aria-invalid");
     $("g-factuur-err").textContent = msg; return !msg;
+  }
+  function checkOnderhoudBestand(){
+    var f = $("g-onderhoudbestand").files[0];
+    var msg = bestandFout(f, "de onderhoudsfactuur") || (!f && !onderhoudVrij() ? "Laad de factuur van het jaarlijks onderhoud op." : "");
+    return zet($("g-onderhoudbestand"), "g-onderhoudbestand-err", msg);
+  }
+  function checkCertificaat(){
+    var v = $("g-certificaat").value.trim();
+    return zet($("g-certificaat"), "g-certificaat-err", v.length < 3 && !onderhoudVrij() ? "Vul het certificaatnummer in dat op de onderhoudsfactuur staat." : "");
   }
   function checkFotos(extra){
     var msg = extra || (fotos.length ? "" : "Voeg minstens één foto toe: de foutcode of het defect, en het typeplaatje.");
@@ -274,6 +315,7 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
       n.className = "fn"; n.textContent = f.name; s.className = "fs"; s.textContent = grootte(f.size);
       b.type = "button"; b.textContent = "Verwijderen"; b.setAttribute("aria-label", "Foto " + f.name + " verwijderen");
       b.addEventListener("click", function(){
+        if (bezig) return;
         fotos.splice(i, 1); toonFotos(); $("g-fotos-live").textContent = "Foto " + f.name + " verwijderd. " + fotos.length + " van " + MAX_FOTOS + " foto's gekozen.";
         if (geprobeerd || fotos.length) checkFotos(); else { $("g-fotos-box").classList.remove("bad"); $("g-fotos-err").textContent = ""; }
         var k = $("g-fotos-list").querySelectorAll("button"); (k[Math.min(i, k.length - 1)] || $("g-fotos-btn")).focus();
@@ -286,12 +328,12 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
   }
   $("g-fotos-btn").addEventListener("click", function(){ $("g-fotos").click(); });
   $("g-fotos").addEventListener("change", function(){
-    var fouten = [], nieuw = Array.prototype.slice.call(this.files);
+    var fouten = [], nieuw = Array.prototype.slice.call(this.files), teveel = "U kunt maximaal " + MAX_FOTOS + " foto's toevoegen.";
     nieuw.forEach(function(f){
-      if (!/^image\//.test(f.type) && !/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name)) { fouten.push(f.name + " is geen foto."); return; }
-      if (f.size > MAX_BYTES) { fouten.push(f.name + " is te groot (" + grootte(f.size) + "). Maximaal " + MAX_MB + " MB per foto."); return; }
+      if (!isFoto(f)) { fouten.push(f.name + " is geen foto."); return; }
+      if (f.size > MAX_ORIGINEEL) { fouten.push(f.name + " is te groot (" + grootte(f.size) + "). Maximaal 30 MB per foto."); return; }
       if (fotos.some(function(x){ return x.name === f.name && x.size === f.size && x.lastModified === f.lastModified; })) return;
-      if (fotos.length >= MAX_FOTOS) { if (fouten.indexOf("U kunt maximaal " + MAX_FOTOS + " foto's toevoegen.") < 0) fouten.push("U kunt maximaal " + MAX_FOTOS + " foto's toevoegen."); return; }
+      if (fotos.length >= MAX_FOTOS) { if (fouten.indexOf(teveel) < 0) fouten.push(teveel); return; }
       fotos.push(f);
     });
     this.value = ""; toonFotos();
@@ -309,33 +351,143 @@ gtag('js',new Date());gtag('config','G-H63YYJ5K2M',{'anonymize_ip':true});</scri
     $(id).addEventListener("input", function(){ if (geprobeerd) checkFactuur(); });
     $(id).addEventListener("change", function(){ if (geprobeerd || ($(id).files && $(id).files.length)) checkFactuur(); });
   });
+  $("g-onderhoudbestand").addEventListener("change", function(){ if (geprobeerd || this.files.length) checkOnderhoudBestand(); });
+  $("g-certificaat").addEventListener("input", function(){ if (this.getAttribute("aria-invalid")) checkCertificaat(); });
+  $("g-certificaat").addEventListener("blur", function(){ if (geprobeerd) checkCertificaat(); });
+  $("g-datum").addEventListener("change", toonOnderhoud);
+  $("g-datum").addEventListener("input", toonOnderhoud);
   $("g-privacy").addEventListener("change", function(){ if (geprobeerd) checkPrivacy(); });
+  toonOnderhoud();
 
-  form.addEventListener("submit", function(e){
+  /* ---------- foto's verkleinen ---------- */
+  function laadBeeld(file){
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: "from-image" }).catch(function(){ return viaImg(file); });
+    }
+    return viaImg(file);
+  }
+  function viaImg(file){
+    return new Promise(function(res, rej){
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function(){ URL.revokeObjectURL(u); res(im); };
+      im.onerror = function(){ URL.revokeObjectURL(u); rej(new Error("onleesbaar")); };
+      im.src = u;
+    });
+  }
+  function naarJpeg(beeld, zijde, kwaliteit){
+    var w = beeld.width || beeld.naturalWidth, h = beeld.height || beeld.naturalHeight;
+    var f = Math.min(1, zijde / Math.max(w, h)), cw = Math.max(1, Math.round(w * f)), ch = Math.max(1, Math.round(h * f));
+    var c = document.createElement("canvas"); c.width = cw; c.height = ch;
+    var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cw, ch); x.drawImage(beeld, 0, 0, cw, ch);
+    return new Promise(function(res, rej){ c.toBlob(function(b){ c.width = c.height = 0; b ? res(b) : rej(new Error("jpeg")); }, "image/jpeg", kwaliteit); });
+  }
+  function base64(blob){
+    return new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(String(r.result).split(",")[1] || ""); }; r.onerror = function(){ rej(new Error("lezen")); }; r.readAsDataURL(blob); });
+  }
+  /* Geeft [{rol, naam, blob}] terug; foto's als JPEG, pdf's ongewijzigd. */
+  async function bereidVoor(){
+    var items = fotos.map(function(f){ return { rol: "foto", file: f }; });
+    var fa = $("g-factuurbestand").files[0], on = $("g-onderhoudbestand").files[0];
+    if (fa) items.push({ rol: "factuur", file: fa });
+    if (on) items.push({ rol: "onderhoudsfactuur", file: on });
+    var vast = 0, beelden = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (isPdf(it.file)) { it.blob = it.file; vast += it.file.size; continue; }
+      try { it.beeld = await laadBeeld(it.file); } catch (e) { var er = new Error("onleesbaar"); er.item = it; throw er; }
+      beelden.push(it);
+    }
+    for (var n = 0; n < NIVEAUS.length; n++) {
+      var som = vast;
+      for (var j = 0; j < beelden.length; j++) { beelden[j].blob = await naarJpeg(beelden[j].beeld, NIVEAUS[n][0], NIVEAUS[n][1]); som += beelden[j].blob.size; }
+      if (som <= MAX_TOTAAL) { n = -1; break; }
+    }
+    beelden.forEach(function(b){ if (b.beeld.close) b.beeld.close(); delete b.beeld; });
+    if (n !== -1) throw new Error("tegroot");
+    box.setAttribute("data-verkleind", JSON.stringify(items.map(function(x){ return { rol: x.rol, voor: x.file.size, na: x.blob.size }; })));
+    return items;
+  }
+
+  function status(t){ $("g-bezig").textContent = t || ""; }
+  function fout(t){ sum.textContent = t; sum.hidden = false; sum.focus(); }
+  function slot(aan){
+    bezig = aan; $("g-verstuur").disabled = aan; $("g-fotos-btn").disabled = aan || fotos.length >= MAX_FOTOS;
+    form.setAttribute("aria-busy", aan ? "true" : "false");
+  }
+  var veldId = { naam: "g-naam", email: "g-email", telefoon: "g-tel", adres_installatie: "g-adres", merk: "g-merk", model: "g-model", serienummer: "g-serie", datum: "g-datum", probleem: "g-probleem", certificaatnummer: "g-certificaat", onderhoudsfactuur: "g-onderhoudbestand", akkoord_privacy: "g-privacy" };
+  function toonServerFouten(velden){
+    var eerste = null;
+    Object.keys(velden || {}).forEach(function(k){
+      var m = velden[k], el = null;
+      if (k === "fotos") { checkFotos(m); el = $("g-fotos-btn"); }
+      else if (k === "factuur") { $("g-factuur").classList.add("bad"); $("g-factuur-err").textContent = m; el = $("g-factuurnr"); }
+      else if (veldId[k]) { el = $(veldId[k]); zet(el, veldId[k] + "-err", m); }
+      if (el && !eerste) eerste = el;
+    });
+    return eerste;
+  }
+
+  form.addEventListener("submit", async function(e){
+    e.preventDefault();
+    if (bezig) return;
     geprobeerd = true;
     var eerste = null, n = 0;
     function r(okay, focusEl){ if (!okay) { n++; if (!eerste) eerste = focusEl; } }
-    ["g-naam", "g-email", "g-tel", "g-adres", "g-merk", "g-model", "g-datum"].forEach(function(id){ r(checkVeld(id), $(id)); });
+    ["g-naam", "g-email", "g-tel", "g-adres", "g-merk", "g-model", "g-serie", "g-datum"].forEach(function(id){ r(checkVeld(id), $(id)); });
     r(checkFactuur(), $("g-factuurbestand").files[0] ? $("g-factuurbestand") : $("g-factuurnr"));
+    r(checkOnderhoudBestand(), $("g-onderhoudbestand"));
+    r(checkCertificaat(), $("g-certificaat"));
     r(checkVeld("g-probleem"), $("g-probleem"));
     r(checkFotos(), $("g-fotos-btn"));
     r(checkPrivacy(), $("g-privacy"));
     if (n) {
-      e.preventDefault();
       sum.textContent = n === 1 ? "Er is nog 1 veld dat u moet nakijken. Het staat hieronder aangeduid." : "Er zijn nog " + n + " velden die u moet nakijken. Ze staan hieronder aangeduid.";
       sum.hidden = false; if (eerste) eerste.focus();
       return;
     }
     sum.hidden = true;
-    if (DEMO || form.querySelector('[name="bot-field"]').value) {
-      e.preventDefault();
+    function klaar(){
       form.hidden = true; box.querySelector("h2").hidden = true; box.querySelector("p.small").hidden = true;
       ok.hidden = false; ok.focus(); box.scrollIntoView({ block: "start" });
-      return;
     }
-    /* LIVE (later): gekozen foto's in het formulier zetten vóór de gewone verzending naar Netlify Forms.
-       Let op de limieten van Netlify Forms (zie rapport): hiervoor zijn aparte velden foto_1…foto_6 en verkleinen van de foto's nodig. */
-    try { var dt = new DataTransfer(); fotos.forEach(function(f){ dt.items.add(f); }); $("g-fotos").files = dt.files; } catch (err) {}
+    /* honeypot: doen alsof het gelukt is, niets versturen */
+    if (form.querySelector('[name="bot-field"]').value) { klaar(); return; }
+    slot(true);
+    try {
+      status("Foto's worden voorbereid…");
+      var items;
+      try { items = await bereidVoor(); }
+      catch (err) {
+        if (err.message === "tegroot") fout("Uw bestanden zijn samen te groot om te versturen. Verwijder een foto of laad de factuur op als foto in plaats van als pdf.");
+        else if (err.item && err.item.rol === "foto") { checkFotos("De foto " + err.item.file.name + " kan niet gelezen worden. Verwijder ze en kies een JPG- of PNG-foto."); fout("Eén van uw foto's kan niet gelezen worden. Kijk de foto's hieronder na."); }
+        else fout("Een opgeladen factuur kan niet gelezen worden. Kies een pdf of een JPG- of PNG-foto.");
+        return;
+      }
+      status("Uw aanvraag wordt verstuurd…");
+      var data = {
+        naam: $("g-naam").value.trim(), email: $("g-email").value.trim(), telefoon: $("g-tel").value.trim(), adres_installatie: $("g-adres").value.trim(),
+        merk: $("g-merk").value, model: $("g-model").value.trim(), serienummer: $("g-serie").value.trim(), datum: $("g-datum").value,
+        factuurnummer: $("g-factuurnr").value.trim(), certificaatnummer: $("g-certificaat").value.trim(), probleem: $("g-probleem").value.trim(),
+        foutcode: $("g-foutcode").value.trim(), akkoord_privacy: $("g-privacy").checked ? "ja" : "", "bot-field": "", bestanden: []
+      };
+      for (var i = 0; i < items.length; i++) data.bestanden.push({ rol: items[i].rol, naam: items[i].file.name, data: await base64(items[i].blob) });
+      var res, uit = null;
+      try {
+        res = await fetch(form.getAttribute("action"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+        try { uit = await res.json(); } catch (e2) {}
+      } catch (e1) {
+        fout("Het versturen is niet gelukt. Controleer uw internetverbinding en probeer het opnieuw. Uw gegevens blijven staan.");
+        return;
+      }
+      if (res.ok && uit && uit.ok) { try { if (typeof gtag === "function") gtag("event", "garantie_aanvraag", { page: location.pathname }); } catch (e3) {} klaar(); return; }
+      if (res.status === 422 && uit && uit.velden) {
+        var el = toonServerFouten(uit.velden);
+        fout((uit.velden.bestanden || "Kijk de aangeduide velden na.") + " Uw gegevens blijven staan.");
+        if (el) el.focus();
+        return;
+      }
+      fout((uit && uit.fout) || "Het versturen is niet gelukt. Uw gegevens staan nog in het formulier: probeer het over enkele minuten opnieuw.");
+    } finally { status(""); slot(false); }
   });
 })();
 </script>
