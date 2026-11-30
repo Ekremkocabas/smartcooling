@@ -360,3 +360,18 @@ h2[id]{scroll-margin-top:96px}
 .two>*,.grid>*,.form,.form *{min-width:0}.form input,.form select,.form textarea{max-width:100%}
 /* 2026-11-26: topbalk op gsm 1 regel (bellen/WhatsApp zitten in de onderbalk) */
 @media(max-width:700px){.topbar .wrap{justify-content:center;min-height:30px}.topbar .wrap>span:first-child{font-size:0}.topbar .wrap>span:first-child .green{font-size:.78rem}.topbar .wrap>span:last-child{display:none}}
+/* 2026-11-30: monoblock-hero met de drie Polar-modellen als ankerkaarten */
+.product[id]{scroll-margin-top:96px}
+.hmodels{display:grid;gap:8px;margin-top:26px}
+.hm-t{margin:0 0 2px;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ice-l)}
+.hm{display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 14px 6px 6px;background:var(--white);border:1px solid rgba(255,255,255,.6);border-radius:var(--r);color:var(--ink)!important;text-decoration:none!important;box-shadow:0 8px 24px rgba(10,22,34,.28);transition:border-color .15s,transform .15s}
+.hm:hover{border-color:var(--ice);transform:translateY(-1px)}
+.hm-i{flex:none;position:relative;width:56px;height:56px;border-radius:10px;background:#fff;overflow:hidden}
+.hm-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hm-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.3}
+.hm-b b{font-family:var(--fd);font-weight:700;font-size:1.02rem}
+.hm-b span{font-size:.86rem;color:var(--slate)}
+.hm:after{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid var(--ice-d);border-bottom:2.5px solid var(--ice-d);transform:rotate(45deg);margin:-4px 4px 0 2px}
+@media(min-width:700px) and (max-width:1023px){.hmodels{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.hm-t{grid-column:1/-1}.hm{flex-direction:column;align-items:stretch;gap:8px;padding:8px 8px 12px}.hm-i{width:100%;height:112px}.hm-b{padding:0 6px}.hm:after{display:none}}
+@media(min-width:1024px){.hero-split{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:center}.hmodels{margin-top:0;gap:12px}.hm{gap:16px;padding:8px 18px 8px 8px}.hm-i{width:88px;height:88px}.hm-b b{font-size:1.12rem}.hm-b span{font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){.hm{transition:none}.hm:hover{transform:none}}
