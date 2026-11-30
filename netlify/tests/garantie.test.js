@@ -41,7 +41,11 @@ test("geldige aanvraag: mail naar kantoor met alle bijlagen, reply-to klant, ond
   mails.length = 0;
   const r = await post(basis());
   assert.equal(r.statusCode, 200); assert.deepEqual(JSON.parse(r.body), { ok: true });
-  assert.equal(mails.length, 1);
+  assert.equal(mails.length, 2);
+  const bev = mails[1].body; // bevestiging naar de aanvrager: zonder bijlagen, antwoord gaat naar het kantoor
+  assert.equal(bev.to[0].email, "fictief@voorbeeld.test"); assert.equal(bev.replyTo.email, "info@smartcooling.be");
+  assert.equal(bev.subject, "Wij hebben uw garantieaanvraag goed ontvangen"); assert.equal(bev.attachment, undefined);
+  assert.ok(bev.htmlContent.includes("goed ontvangen") && bev.htmlContent.includes("zo snel mogelijk contact"));
   const m = mails[0].body;
   assert.equal(mails[0].headers["api-key"], "nep-sleutel");
   assert.deepEqual(m.to, [{ email: "info@smartcooling.be" }]);
@@ -75,7 +79,7 @@ test("ouder toestel: onderhoudsfactuur en certificaatnummer verplicht; recent to
   assert.equal(r.statusCode, 422);
   assert.deepEqual(Object.keys(JSON.parse(r.body).velden).sort(), ["certificaatnummer", "onderhoudsfactuur"]);
   r = await post(basis({ datum: maandenGeleden(5), bestanden: fotos, certificaatnummer: "" }));
-  assert.equal(r.statusCode, 200); assert.equal(mails.length, 1);
+  assert.equal(r.statusCode, 200); assert.equal(mails.length, 2);
   assert.ok(mails[0].body.htmlContent.includes("minder dan 12 maanden geleden geplaatst"));
 });
 

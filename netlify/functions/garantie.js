@@ -139,6 +139,33 @@ async function stuurMail(d, bijlagen) {
   return txt.slice(0, 120);
 }
 
+// Bevestiging naar de aanvrager (zonder bijlagen). Mislukt dit, dan blijft de aanvraag zelf geldig.
+function bevestigingHtml(d) {
+  return `<!DOCTYPE html><html lang="nl"><body style="margin:0;background:#EEF3F7">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3F7"><tr><td align="center" style="padding:20px 10px">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#fff;border-radius:12px;overflow:hidden;font-family:Arial,sans-serif">
+<tr><td style="padding:20px 28px;background:#0A1622;color:#fff"><div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8FD6F2;font-weight:bold">Smart Cooling · garantie</div><div style="font-size:20px;font-weight:bold;margin-top:6px">Wij hebben uw aanvraag goed ontvangen</div></td></tr>
+<tr><td style="padding:22px 28px 6px;font-size:15px;line-height:1.6;color:#0A1622">
+<p style="margin:0 0 12px">Beste ${esc(d.naam)},</p>
+<p style="margin:0 0 12px">Bedankt voor uw garantieaanvraag. Wij hebben uw gegevens, foto's en documenten goed ontvangen.</p>
+<p style="margin:0 0 12px">Onze technische dienst bekijkt uw dossier en neemt zo snel mogelijk contact met u op. U hoeft intussen niets te doen.</p>
+</td></tr>
+${blok("Uw aanvraag", rij("Toestel", d.merk + " " + d.model) + rij("Serienummer", d.serienummer) + rij("Aankoop-/installatiedatum", datumNL(d.datum)) + rij("Adres van de installatie", d.adres))}
+<tr><td style="padding:14px 28px 22px;font-size:15px;line-height:1.6;color:#0A1622"><p style="margin:0 0 12px">Wilt u nog iets toevoegen? Beantwoord dan gewoon deze mail.</p><p style="margin:0">Met vriendelijke groeten,<br>Smart Cooling</p></td></tr>
+<tr><td style="padding:14px 28px;background:#0A1622;color:#9FB3C4;font-size:12px">Smart Cooling · info@smartcooling.be · www.smartcooling.be</td></tr>
+</table></td></tr></table></body></html>`;
+}
+async function stuurBevestiging(d) {
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST", headers: { "api-key": process.env.BREVO_API_KEY, "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({
+      sender: { name: "Smart Cooling", email: MAIL_FROM() }, to: [{ email: d.email, name: d.naam }], replyTo: { email: MAIL_TO() },
+      subject: "Wij hebben uw garantieaanvraag goed ontvangen", htmlContent: bevestigingHtml(d), tags: ["garantie-bevestiging"],
+    }), signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error("Brevo " + res.status + ": " + (await res.text()).slice(0, 300));
+}
+
 const antwoord = (statusCode, obj) => ({ statusCode, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, body: JSON.stringify(obj) });
 const MISLUKT = "Het versturen is niet gelukt. Uw gegevens staan nog in het formulier: probeer het over enkele minuten opnieuw.";
 
@@ -160,6 +187,8 @@ exports.handler = async (event) => {
   try {
     const r = await stuurMail(d, bijlagen);
     console.log("garantie-mail verstuurd (" + bijlagen.length + " bijlagen, " + Math.round(totaal / 1024) + " kB):", r);
+    try { await stuurBevestiging(d); console.log("garantie-bevestiging naar aanvrager verstuurd"); }
+    catch (e) { console.error("garantie-bevestiging mislukt:", e.message); }
     return antwoord(200, { ok: true });
   } catch (e) {
     console.error("garantie-mail mislukt:", e.message);
