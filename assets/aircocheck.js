@@ -1,4 +1,4 @@
-/* Smart Cooling Aircocheck v11 — kraskaart (?kras=token): direct airco met buitenunit + banner; v10: wensen max. 3 + prioriteit + verwarming; split: geen merken/prijzen naar de klant; monoblock: richtprijs excl. btw */
+/* Smart Cooling Aircocheck v12 — monoblock: toestelprijzen incl. 6 % btw en plaatsing (extra's excl. btw); v11 — kraskaart (?kras=token): direct airco met buitenunit + banner; v10: wensen max. 3 + prioriteit + verwarming; split: geen merken/prijzen naar de klant; monoblock: richtprijs excl. btw */
 (function () {
   "use strict";
   var KEY = "sc_aircocheck_v2";
@@ -18,12 +18,14 @@
   var BEDRIJF = ["Kantoor", "Winkel", "Praktijk", "Horeca", "Serverruimte"];
   var MONO = "Monoblock zonder buitenunit", SPLIT = "Airco met buitenunit";
 
-  // Monoblock-modellen (standaardplaatsing, excl. btw)
+  // Monoblock-modellen: pi = eindprijs incl. 6 % btw en standaardplaatsing (getoond aan de klant); p = zelfde bedrag excl. btw (Odoo). Extra's (EX) blijven excl. btw.
+  var BTW = 1.06; function ex6(n) { return Math.round(n / BTW * 100) / 100; }
   var MM = {
-    "25": { n: "Nuova Polar+ 25", kw: "2,5 kW", p: 1350, w: 95, kg: 35, h: "2 × Ø 160 mm + 1 × Ø 32 mm (condens)", lbl: "tot 25 m²", sub: "slaapkamer, bureau" },
-    "28": { n: "Nuova Polar Tower", kw: "2,8 kW", p: 1695, w: 49, ht: 140, kg: 57, h: "2 × Ø 162 mm + 1 × 30 mm (condens)", lbl: "Staand model", sub: "Polar Tower, tot ± 30 m²" },
-  "40": { n: "Nuova Polar Pro 40", kw: "4 kW", p: 1595, w: 100, kg: 48, h: "2 × Ø 200 mm + 1 × Ø 32 mm (condens)", lbl: "25 – 45 m²", sub: "leefruimte, kantoor" }
+    "25": { n: "Nuova Polar+ 25", kw: "2,5 kW", pi: 1350, w: 95, kg: 35, h: "2 × Ø 160 mm + 1 × Ø 32 mm (condens)", lbl: "tot 25 m²", sub: "slaapkamer, bureau" },
+    "28": { n: "Nuova Polar Tower", kw: "2,8 kW", pi: 1745, w: 49, ht: 140, kg: 57, h: "2 × Ø 162 mm + 1 × 30 mm (condens)", lbl: "Staand model", sub: "Polar Tower, tot ± 30 m²" },
+  "40": { n: "Nuova Polar Pro 40", kw: "4 kW", pi: 1695, w: 100, kg: 48, h: "2 × Ø 200 mm + 1 × Ø 32 mm (condens)", lbl: "25 – 45 m²", sub: "leefruimte, kantoor" }
   };
+  Object.keys(MM).forEach(function (k) { MM[k].p = ex6(MM[k].pi); });
   var EX = { hoog: 125, beton: 100, kleur: 125, lijnLo: 150, lijnHi: 350 };
 
   var FLOW = {
@@ -75,7 +77,7 @@
 
   // ---------- helpers ----------
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function eur(n) { return "€ " + Number(n).toLocaleString("nl-BE"); }
+  function eur(n) { return "€ " + Number(n).toLocaleString("nl-BE", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function chips(name, opts, val, multi, max) {
     var full = multi && max && val.length >= max;
     return '<div class="acc" role="group">' + opts.map(function (o) {
@@ -132,15 +134,16 @@
   }
   function clampCounts() { var a = active().length; ["hoog", "beton", "kleur"].forEach(function (k) { if (M()[k] > a) M()[k] = a; }); }
   function monoLines() {
-    var act = active(), rows = [], tot = 0, m = M();
-    act.forEach(function (i) { var mm = MM[m.sizes[i]]; rows.push({ t: "Monoblock " + (i + 1) + ": " + mm.n + " · " + mm.kw + " · standaardplaatsing", p: mm.p }); tot += mm.p; });
+    var act = active(), rows = [], tot = 0, totI = 0, exTot = 0, m = M();
+    act.forEach(function (i) { var mm = MM[m.sizes[i]]; rows.push({ t: "Monoblock " + (i + 1) + ": " + mm.n + " · " + mm.kw + " · standaardplaatsing", p: mm.p, pi: mm.pi }); tot += mm.p; totI += mm.pi; });
     var ex = excluded(); if (ex.length) rows.push({ t: "Monoblock " + ex.map(function (i) { return i + 1; }).join(", ") + ": niet mogelijk (" + ex.map(reason).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ") + "), weggelaten", p: null });
-    if (m.hoog) { rows.push({ t: "Speciale buitenkleppen (roosters > 3 m) × " + m.hoog, p: EX.hoog * m.hoog }); tot += EX.hoog * m.hoog; }
-    if (m.beton) { rows.push({ t: "Betonboring (betonnen gevel) × " + m.beton, p: EX.beton * m.beton }); tot += EX.beton * m.beton; }
-    if (m.kleur) { rows.push({ t: "Speciale roosters zwart / zilver / wit × " + m.kleur, p: EX.kleur * m.kleur }); tot += EX.kleur * m.kleur; }
+    if (m.hoog) { rows.push({ t: "Speciale buitenkleppen (roosters > 3 m) × " + m.hoog, p: EX.hoog * m.hoog }); tot += EX.hoog * m.hoog; exTot += EX.hoog * m.hoog; }
+    if (m.beton) { rows.push({ t: "Betonboring (betonnen gevel) × " + m.beton, p: EX.beton * m.beton }); tot += EX.beton * m.beton; exTot += EX.beton * m.beton; }
+    if (m.kleur) { rows.push({ t: "Speciale roosters zwart / zilver / wit × " + m.kleur, p: EX.kleur * m.kleur }); tot += EX.kleur * m.kleur; exTot += EX.kleur * m.kleur; }
     if (m.lijn === "Ja") rows.push({ t: "Aparte elektrische lijn met automaat", p: null, txt: eur(EX.lijnLo) + " – " + eur(EX.lijnHi) });
     if (m.oud === "Ja") rows.push({ t: "Oud toestel verwijderen", p: null, txt: "te bekijken" });
-    return { rows: rows, tot: tot, act: act };
+    tot = Math.round(tot * 100) / 100;
+    return { rows: rows, tot: tot, act: act, totI: totI, exTot: exTot, totAll: Math.round((totI + exTot * BTW) * 100) / 100 };
   }
   function wallSvg(w, h, ht) { ht = ht || 85;
     return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vrije wand: breedte minstens ' + w + ' cm, hoogte minstens ' + ht + ' cm"><rect width="320" height="175" fill="#F3F6F8" rx="6"/><rect y="175" width="320" height="25" fill="#E3E9EE"/><rect x="60" y="30" width="190" height="125" fill="#E4F3FB" stroke="#46B4E8" stroke-dasharray="5 4" stroke-width="1.5" rx="5"/><rect x="70" y="52" width="170" height="82" rx="7" fill="#fff" stroke="#0A1622" stroke-width="2"/><rect x="80" y="61" width="150" height="9" rx="3" fill="#0A1622" opacity=".85"/><circle cx="125" cy="105" r="14" fill="none" stroke="#E8A23D" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="185" cy="105" r="14" fill="none" stroke="#E8A23D" stroke-width="1.5" stroke-dasharray="3 3"/><text x="155" y="150" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#9A5B0E">boringen: ' + esc(h) + '</text><line x1="60" y1="166" x2="250" y2="166" stroke="#1E8FC6" stroke-width="2"/><line x1="60" y1="160" x2="60" y2="172" stroke="#1E8FC6" stroke-width="2"/><line x1="250" y1="160" x2="250" y2="172" stroke="#1E8FC6" stroke-width="2"/><text x="155" y="188" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="13" fill="#C2691E">breedte ≥ ' + w + ' cm</text><line x1="265" y1="30" x2="265" y2="155" stroke="#1E8FC6" stroke-width="2"/><line x1="259" y1="30" x2="271" y2="30" stroke="#1E8FC6" stroke-width="2"/><line x1="259" y1="155" x2="271" y2="155" stroke="#1E8FC6" stroke-width="2"/><text x="272" y="88" font-family="Inter,sans-serif" font-weight="700" font-size="11" fill="#C2691E">hoogte</text><text x="272" y="102" font-family="Inter,sans-serif" font-weight="700" font-size="11" fill="#C2691E">≥ ' + ht + ' cm</text></svg>';
@@ -235,8 +238,8 @@
     if (m.sizes.length && m.sizes.every(Boolean)) {
       var tot = 0;
       h += '<div class="acmodel"><small>Ons advies</small>';
-      m.sizes.forEach(function (s, i) { tot += MM[s].p; h += "<div><span>Monoblock " + (i + 1) + ": <b>" + MM[s].n + "</b> · " + MM[s].kw + "</span><span>" + eur(MM[s].p) + "</span></div>"; });
-      h += '<div class="tot"><span>Standaardplaatsing, excl. btw</span><b>' + eur(tot) + "</b></div></div>";
+      m.sizes.forEach(function (s, i) { tot += MM[s].pi; h += "<div><span>Monoblock " + (i + 1) + ": <b>" + MM[s].n + "</b> · " + MM[s].kw + "</span><span>" + eur(MM[s].pi) + "</span></div>"; });
+      h += '<div class="tot"><span>Incl. btw en standaardplaatsing</span><b>' + eur(tot) + "</b></div></div>";
     }
     return h;
   }
@@ -262,7 +265,7 @@
   }
   function vM4() {
     var m = M(), forced = m.ans.s === "Nee";
-    var h = '<h2>Bijzonderheden</h2><p class="small">Per toestel, zo klopt de prijs meteen. Alle prijzen excl. btw.</p>';
+    var h = '<h2>Bijzonderheden</h2><p class="small">Per toestel, zo klopt de prijs meteen. Prijzen van extra\'s zijn excl. btw.</p>';
     h += cnt("hoog", "Roosters <b>hoger dan 3 m</b> boven de grond", "Dan plaatsen wij speciale buitenkleppen.", eur(EX.hoog) + " per toestel");
     h += cnt("beton", "De gevel is in <b>beton</b>", "Enkel dan rekenen wij een betonboring aan.", eur(EX.beton) + " per toestel");
     h += cnt("kleur", "<b>Speciale roosters</b> in zwart, zilver of wit", "Standaard roosters zijn inbegrepen.", eur(EX.kleur) + " per toestel");
@@ -273,9 +276,9 @@
   function vM5() {
     var L = monoLines();
     var h = '<h2>Uw richtprijs</h2><p class="small">Standaardplaatsing per toestel: boringen, condensafvoer, standaard roosters, aansluiting op het stopcontact, testen en uitleg. Diamantboring droog met stofafzuiging.</p><table class="actbl">';
-    L.rows.forEach(function (r) { h += "<tr><td>" + esc(r.t) + "</td><td>" + (r.p == null ? (r.txt || "—") : eur(r.p)) + "</td></tr>"; });
-    h += '<tr class="tot"><td>Richtprijs excl. btw (' + L.act.length + " toestel" + (L.act.length > 1 ? "len" : "") + ")</td><td>" + eur(L.tot) + "</td></tr></table>";
-    h += '<p class="acnote">Alle prijzen <b>excl. btw</b> · 6 % btw voor particulieren, 21 % voor bedrijven. Definitieve prijs na gratis plaatsbezoek. Meestal <b>binnen 1 week geplaatst</b>.</p>';
+    L.rows.forEach(function (r) { h += "<tr><td>" + esc(r.t) + (r.pi != null ? " <small>(incl. btw)</small>" : r.p != null || /€/.test(r.txt || "") ? " <small>(excl. btw)</small>" : "") + "</td><td>" + (r.pi != null ? eur(r.pi) : r.p == null ? (r.txt || "—") : eur(r.p)) + "</td></tr>"; });
+    h += '<tr class="tot"><td>Richtprijs incl. btw (' + L.act.length + " toestel" + (L.act.length > 1 ? "len" : "") + (L.exTot ? ", extra's + 6 % btw" : "") + ")</td><td>" + eur(L.totAll) + "</td></tr></table>";
+    h += '<p class="acnote">Toestelprijzen <b>incl. 6 % btw en standaardplaatsing</b> (particulier, woning). Extra\'s staan <b>excl. btw</b>. Bedrijven: 21 % btw. Definitieve prijs na gratis plaatsbezoek. Meestal <b>binnen 1 week geplaatst</b>.</p>';
     return h;
   }
   function inp(f, label, type, ac, extra) {
@@ -296,7 +299,7 @@
       var L = monoLines();
       var krasBlok = (S.kras && KRAS) ? '<div class="ackraswin"><span>KRASKAART · ACTIE NOV &amp; DEC</span><b>€ ' + KRAS.a + '</b><em>extra korting is vastgelegd</em><small>U hoeft niets te bewaren: de korting staat bij uw aanvraag en wordt verrekend in uw offerte (volledig bij een offerte boven € 2.000; anders deels korting en de rest als tegoed op uw eerste onderhoud), volgens de <a href="/kras/#voorwaarden" target="_blank" rel="noopener">voorwaarden</a>.</small><a class="btn p" href="https://www.instagram.com/smartcooling.be/" target="_blank" rel="noopener">Volg ons op Instagram</a></div>' : "";
     return '<div class="acdone">' + krasBlok + '<h2>Bedankt, ' + esc(S.c.voornaam) + '!</h2>' +
-        '<p class="lead">Uw offerte voor ' + L.act.length + " monoblock" + (L.act.length > 1 ? "s" : "") + " (richtprijs <b>" + eur(L.tot) + "</b> excl. btw) komt nu in uw mailbox.</p>" +
+        '<p class="lead">Uw offerte voor ' + L.act.length + " monoblock" + (L.act.length > 1 ? "s" : "") + " (richtprijs <b>" + eur(L.totAll) + "</b> incl. btw) komt nu in uw mailbox.</p>" +
         '<h3>Zo gaat het verder</h3><ul class="acnext"><li><b>Uw aanvraag is goed ontvangen.</b> U ontvangt uw offerte per e-mail.</li><li><b>Wij bellen u binnen 1 werkdag</b> om het gratis plaatsbezoek in te plannen (' + esc(S.dagdeel.toLowerCase()) + ').</li><li><b>Stuur ons ondertussen een paar foto\'s</b>: de muur binnen waar het toestel komt en dezelfde muur langs buiten. Via WhatsApp of als antwoord op onze mail.</li><li><b>Wij bevestigen uw prijs</b> na het plaatsbezoek. Meestal binnen 1 week geplaatst.</li></ul>' +
         '<p><a href="https://wa.me/32470961121" class="btn p" target="_blank" rel="noopener">Foto\'s sturen via WhatsApp</a></p>' +
         '<p class="small">Uw prijs ligt altijd vast vóór de plaatsing. Na de installatie komen er nooit extra kosten.</p>' +
@@ -416,13 +419,13 @@
     };
     if (isMono()) {
       var m = M(), L = monoLines(), ex = excluded();
-      var unitsArr = m.sizes.map(function (s, i) { var mm = MM[s]; return { nr: i + 1, m2: mm.lbl, model: mm.n, kw: mm.kw, prijs: mm.p, actief: ex.indexOf(i) < 0, reden: reason(i) }; });
+      var unitsArr = m.sizes.map(function (s, i) { var mm = MM[s]; return { nr: i + 1, m2: mm.lbl, model: mm.n, kw: mm.kw, prijs: mm.p, prijs_incl: mm.pi, actief: ex.indexOf(i) < 0, reden: reason(i) }; });
       d.aantal_ruimtes = String(L.act.length);
       d.ruimtes = unitsArr.map(function (u) { return "Monoblock " + u.nr + ": " + u.model + " (" + u.m2 + ") → " + u.kw + (u.actief ? "" : " — NIET MOGELIJK: " + u.reden); }).join(" | ");
       d.ruimtes_json = JSON.stringify(unitsArr.filter(function (u) { return u.actief; }).map(function (u) { return { type: "Monoblock " + u.nr + " – " + u.model, m2: u.m2, kw: parseFloat(u.kw.replace(",", ".")) }; }));
       d.kw_totaal = fmt(unitsArr.filter(function (u) { return u.actief; }).reduce(function (a, u) { return a + parseFloat(u.kw.replace(",", ".")); }, 0));
       d.buitenunits = "0";
-      d.mono_json = JSON.stringify({ units: unitsArr, hoog: m.hoog, beton: m.beton, kleur: m.kleur, lijn: m.lijn, lijn_auto: m.ans.s === "Nee", oud: m.oud, totaal_excl: L.tot, lines: L.rows.map(function (r) { return { t: r.t, p: r.p, txt: r.txt || "" }; }) });
+      d.mono_json = JSON.stringify({ units: unitsArr, hoog: m.hoog, beton: m.beton, kleur: m.kleur, lijn: m.lijn, lijn_auto: m.ans.s === "Nee", oud: m.oud, totaal_excl: L.tot, totaal_incl: L.totAll, lines: L.rows.map(function (r) { return { t: r.t, p: r.p, pi: r.pi == null ? null : r.pi, txt: r.txt || "" }; }) });
       d.mono_prijs = String(L.tot);
       d.mono_extras = L.rows.filter(function (r) { return /^(Speciale|Betonboring|Aparte|Oud)/.test(r.t); }).map(function (r) { return r.t + (r.p != null ? " = " + eur(r.p) : r.txt ? " = " + r.txt : ""); }).join(" | ") || "geen";
       d.mono_checks = ["g:gevelmuur", "w:vrije wand", "b:achterkant buiten vrij", "s:stopcontact ≤ 5 m", "m:stevige muur"].map(function (x) { var q = x.split(":")[0]; return x.split(":")[1] + " = " + (m.ans[q] || "-") + (m.excl[q] && m.excl[q].length ? " (niet: " + m.excl[q].map(function (i) { return i + 1; }).join(", ") + ")" : ""); }).join(" | ");

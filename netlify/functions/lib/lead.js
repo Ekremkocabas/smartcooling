@@ -125,11 +125,14 @@ function parseMono(d) {
   try { const m = JSON.parse(d.mono_json || ""); if (m && Array.isArray(m.units)) return m; } catch (e) {}
   return null;
 }
-const eur = (n) => "€ " + Number(n || 0).toLocaleString("nl-BE");
+const eur = (n) => "€ " + Number(n || 0).toLocaleString("nl-BE", { minimumFractionDigits: Number(n || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+// Monoblock sinds 01/12/2026: toestellen getoond incl. 6 % btw en plaatsing (l.pi), extra's excl. btw (l.p); totaal_excl blijft voor Odoo.
+const monoTot = (m) => (m && m.totaal_incl != null ? `${eur(m.totaal_incl)} incl. btw` : `${eur(m && m.totaal_excl)} excl. btw`);
+const monoRegel = (l) => (l.pi != null ? `${eur(l.pi)} incl. btw` : l.p == null ? (l.txt || "—") : `${eur(l.p)} excl. btw`);
 function monoReportHtml(d, m) {
   const td = 'style="padding:9px 12px;border-bottom:1px solid #e3eaf0;vertical-align:top"';
   const tdr = 'style="padding:9px 12px;border-bottom:1px solid #e3eaf0;vertical-align:top;white-space:nowrap"';
-  const rows = (m.lines || []).map((l) => `<tr><td ${td}>${esc(l.t)}</td><td ${tdr} align="right"><b>${l.p == null ? esc(l.txt || "—") : eur(l.p)}</b></td></tr>`).join("");
+  const rows = (m.lines || []).map((l) => `<tr><td ${td}>${esc(l.t)}</td><td ${tdr} align="right"><b>${esc(monoRegel(l))}</b></td></tr>`).join("");
   const info = [
     ["Systeem", "Monoblock zonder buitenunit (Nuova Polar)"], ["Aantal toestellen", String((m.units || []).filter((u) => u.actief).length)],
     ["Voorkeur dagdeel", d.dagdeel],
@@ -137,8 +140,8 @@ function monoReportHtml(d, m) {
   ].map(([k, v]) => `<tr><td style="padding:9px 12px;border-bottom:1px solid #e3eaf0;vertical-align:top;color:#5B6F80;width:38%">${esc(k)}</td><td ${td}>${esc(v || "-")}</td></tr>`).join("");
   return `<h3 style="font-family:Arial,sans-serif;font-size:17px;margin:0 0 8px;color:#0A1622">Uw richtprijs</h3>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:15px;color:#0A1622">${rows}
-<tr><td style="padding:12px;background:#FFF4E8;font-weight:bold">Richtprijs excl. btw</td><td style="padding:12px;background:#FFF4E8;font-weight:bold;font-size:20px;color:#C2691E;white-space:nowrap" align="right">${eur(m.totaal_excl)}</td></tr></table>
-<p style="font-family:Arial,sans-serif;font-size:13px;color:#5B6F80;margin:8px 0 22px">Standaardplaatsing per toestel: boringen, condensafvoer, standaard roosters, aansluiting op het stopcontact, testen en uitleg. Diamantboring droog met stofafzuiging. Alle prijzen excl. btw: 6&nbsp;% btw voor particulieren, 21&nbsp;% voor bedrijven. Definitieve prijs na gratis plaatsbezoek. Meestal binnen 1 week geplaatst.</p>
+<tr><td style="padding:12px;background:#FFF4E8;font-weight:bold">Richtprijs ${m.totaal_incl != null ? "incl." : "excl."} btw</td><td style="padding:12px;background:#FFF4E8;font-weight:bold;font-size:20px;color:#C2691E;white-space:nowrap" align="right">${eur(m.totaal_incl != null ? m.totaal_incl : m.totaal_excl)}</td></tr></table>
+<p style="font-family:Arial,sans-serif;font-size:13px;color:#5B6F80;margin:8px 0 22px">Standaardplaatsing per toestel: boringen, condensafvoer, standaard roosters, aansluiting op het stopcontact, testen en uitleg. Diamantboring droog met stofafzuiging. Toestelprijzen incl. 6&nbsp;% btw en standaardplaatsing (particulier, woning); extra's excl. btw. Bedrijven: 21&nbsp;% btw. Definitieve prijs na gratis plaatsbezoek. Meestal binnen 1 week geplaatst.</p>
 <h3 style="font-family:Arial,sans-serif;font-size:17px;margin:0 0 8px;color:#0A1622">Uw gegevens</h3>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:15px;color:#0A1622">${info}</table>`;
 }
@@ -171,11 +174,11 @@ async function createQuotation(rpc, DB, uid, KEY, partnerId, leadId, m, naam) {
     const mt = /× (\d+)$/.exec(l.t); const qty = mt ? Number(mt[1]) : 1;
     const def = PRODUCT_KEYS.find((x) => x.re.test(l.t.replace(/^Monoblock \d+: /, "")));
     const pid = def ? await findProduct(def.keys) : null;
-    if (pid && l.p != null) lines.push([0, 0, { product_id: pid, product_uom_qty: qty, price_unit: Math.round(l.p / qty), name: l.t }]);
+    if (pid && l.p != null) lines.push([0, 0, { product_id: pid, product_uom_qty: qty, price_unit: Math.round(l.p / qty * 100) / 100, name: l.t }]);
     else if (pid) lines.push([0, 0, { product_id: pid, product_uom_qty: 1, name: l.t + (l.txt ? " – " + l.txt : "") }]);
     else lines.push([0, 0, { display_type: "line_note", name: l.t + (l.p != null ? " – " + eur(l.p) : l.txt ? " – " + l.txt : "") + (def ? " (product niet gevonden in Odoo)" : "") }]);
   }
-  lines.push([0, 0, { display_type: "line_note", name: "Richtprijs uit de Aircocheck: " + eur(m.totaal_excl) + " excl. btw. Standaardplaatsing per toestel: boringen, condensafvoer, standaard roosters, aansluiting op stopcontact, testen en uitleg. Definitieve prijs na gratis plaatsbezoek." }]);
+  lines.push([0, 0, { display_type: "line_note", name: "Richtprijs uit de Aircocheck: " + monoTot(m) + (m.totaal_incl != null ? " (= " + eur(m.totaal_excl) + " excl. btw; toestellen incl. 6 % btw, extra's + 6 % btw)" : "") + ". Standaardplaatsing per toestel: boringen, condensafvoer, standaard roosters, aansluiting op stopcontact, testen en uitleg. Definitieve prijs na gratis plaatsbezoek." }]);
   const vals = { partner_id: partnerId, opportunity_id: leadId, origin: "Aircocheck monoblock – " + (naam || ""), order_line: lines };
   try { return await rpc("object", "execute_kw", [DB, uid, KEY, "sale.order", "create", [vals]]); }
   catch (e) { delete vals.opportunity_id; return await rpc("object", "execute_kw", [DB, uid, KEY, "sale.order", "create", [vals]]); }
@@ -246,12 +249,12 @@ function leadMailHtml(ctx) {
   ]);
   let aanvraag = "", intern = "", monoHtml = "";
   if (mono) {
-    const units = (mono.units || []).map((u) => `Monoblock ${u.nr}: ${esc(u.model)} (${esc(u.m2)}, ${esc(u.kw)}) – ${u.actief ? "<b>" + eur(u.prijs) + "</b>" : "<b style=\"color:#B42318\">niet mogelijk: " + esc(u.reden) + "</b>"}`).join("<br>");
-    const lines = (mono.lines || []).map((l) => `${esc(l.t)}: <b>${l.p == null ? esc(l.txt || "—") : eur(l.p)}</b>`).join("<br>");
+    const units = (mono.units || []).map((u) => `Monoblock ${u.nr}: ${esc(u.model)} (${esc(u.m2)}, ${esc(u.kw)}) – ${u.actief ? "<b>" + (u.prijs_incl != null ? eur(u.prijs_incl) + " incl. btw" : eur(u.prijs)) + "</b>" : "<b style=\"color:#B42318\">niet mogelijk: " + esc(u.reden) + "</b>"}`).join("<br>");
+    const lines = (mono.lines || []).map((l) => `${esc(l.t)}: <b>${esc(monoRegel(l))}</b>`).join("<br>");
     monoHtml = mrows([
       ["Toestellen", units, true],
       ["Offerteregels", lines, true],
-      ["Richtprijs getoond", `<span style="font-size:20px;color:#C2691E;font-weight:bold">${eur(mono.totaal_excl)}</span> excl. btw`, true],
+      ["Richtprijs getoond", `<span style="font-size:20px;color:#C2691E;font-weight:bold">${esc(monoTot(mono))}</span>${mono.totaal_incl != null ? " (= " + eur(mono.totaal_excl) + " excl. btw)" : ""}`, true],
       ["Extra's", d.mono_extras],
       ["Controles", esc(d.mono_checks || "").replace(/ \| /g, "<br>"), true],
     ]);
@@ -517,13 +520,13 @@ async function processLead(payload, opts) {
     const mono = form === "aircocheck" ? parseMono(d) : null;
     ctx = { d, form, naam, mono, s: null, odoo: null, pogingen: 0 };
     if (form === "aircocheck" && mono) {
-      const units = (mono.units || []).map((u) => `Monoblock ${u.nr}: ${esc(u.model)} (${esc(u.m2)}, ${esc(u.kw)}) – ${u.actief ? eur(u.prijs) : "<b style=\"color:#B42318\">NIET MOGELIJK: " + esc(u.reden) + "</b>"}`).join("<br>");
-      const lines = (mono.lines || []).map((l) => `${esc(l.t)}: <b>${l.p == null ? esc(l.txt || "—") : eur(l.p)}</b>`).join("<br>");
+      const units = (mono.units || []).map((u) => `Monoblock ${u.nr}: ${esc(u.model)} (${esc(u.m2)}, ${esc(u.kw)}) – ${u.actief ? (u.prijs_incl != null ? eur(u.prijs_incl) + " incl. btw" : eur(u.prijs)) : "<b style=\"color:#B42318\">NIET MOGELIJK: " + esc(u.reden) + "</b>"}`).join("<br>");
+      const lines = (mono.lines || []).map((l) => `${esc(l.t)}: <b>${esc(monoRegel(l))}</b>`).join("<br>");
       const description =
         `<p style="font-size:15px;margin:0 0 6px"><b>AIRCOCHECK MONOBLOCK via smartcooling.be</b> &nbsp; <span style="background:#2471a3;color:#fff;border-radius:10px;padding:2px 10px;font-weight:700">RICHTPRIJS GETOOND</span></p>` +
         block("Klant", [row("Naam", ed(naam)), row("Gemeente", ed(d.gemeente)), row("GSM", ed(d.gsm)), row("E-mail", ed(d.email)), row("Best bereikbaar", "<b>" + ed(d.dagdeel) + "</b>")]) +
         block("Toestellen", [row("Monoblocks", units || "-"), row("Controles", ed(d.mono_checks).replace(/ \| /g, "<br>"))]) +
-        block("Offerte (zoals getoond aan de klant, excl. btw)", [row("Regels", lines || "-"), row("Richtprijs", "<b>" + eur(mono.totaal_excl) + " excl. btw</b> (6 % particulier / 21 % bedrijf)"), row("Extra's", ed(d.mono_extras))]) +
+        block("Offerte (zoals getoond aan de klant)", [row("Regels", lines || "-"), row("Richtprijs", "<b>" + esc(monoTot(mono)) + "</b>" + (mono.totaal_incl != null ? " (= " + eur(mono.totaal_excl) + " excl. btw; toestellen incl. 6 %, extra's excl. btw)" : " (6 % particulier / 21 % bedrijf)")), row("Extra's", ed(d.mono_extras))]) +
         block("Herkomst", [row("Bronpagina", ed(d.bron_pagina)), row("Landingspagina", ed(d.landingspagina)), row("Apparaat / duur", ed(d.apparaat) + " · " + (Number(d.duur_sec) ? Math.round(Number(d.duur_sec) / 60) + " min" : "-"))]);
       vals = {
         name: `Aircocheck monoblock - ${naam || "onbekend"} - ${d.gemeente || ""}`.replace(/ - $/, ""),
