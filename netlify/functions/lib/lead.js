@@ -127,8 +127,8 @@ function parseMono(d) {
 }
 const eur = (n) => "€ " + Number(n || 0).toLocaleString("nl-BE", { minimumFractionDigits: Number(n || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 // Monoblock sinds 01/12/2026: toestellen getoond incl. 6 % btw en plaatsing (l.pi), extra's excl. btw (l.p); totaal_excl blijft voor Odoo.
-const monoTot = (m) => (m && m.totaal_incl != null ? `${eur(m.totaal_incl)} incl. btw` : `${eur(m && m.totaal_excl)} excl. btw`);
-const monoRegel = (l) => (l.pi != null ? `${eur(l.pi)} incl. btw` : l.p == null ? (l.txt || "—") : `${eur(l.p)} excl. btw`);
+const monoTot = (m) => (m && m.totaal_incl != null ? `${eur(m.totaal_incl)} incl. 6 % btw` : `${eur(m && m.totaal_excl)} excl. btw`);
+const monoRegel = (l) => (l.pi != null ? `${eur(l.pi)} incl. 6 % btw` : l.p == null ? (l.txt || "—") : `${eur(l.p)} excl. btw`);
 function monoReportHtml(d, m) {
   const td = 'style="padding:9px 12px;border-bottom:1px solid #e3eaf0;vertical-align:top"';
   const tdr = 'style="padding:9px 12px;border-bottom:1px solid #e3eaf0;vertical-align:top;white-space:nowrap"';
@@ -140,7 +140,7 @@ function monoReportHtml(d, m) {
   ].map(([k, v]) => `<tr><td style="padding:9px 12px;border-bottom:1px solid #e3eaf0;vertical-align:top;color:#5B6F80;width:38%">${esc(k)}</td><td ${td}>${esc(v || "-")}</td></tr>`).join("");
   return `<h3 style="font-family:Arial,sans-serif;font-size:17px;margin:0 0 8px;color:#0A1622">Uw richtprijs</h3>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:15px;color:#0A1622">${rows}
-<tr><td style="padding:12px;background:#FFF4E8;font-weight:bold">Richtprijs ${m.totaal_incl != null ? "incl." : "excl."} btw</td><td style="padding:12px;background:#FFF4E8;font-weight:bold;font-size:20px;color:#C2691E;white-space:nowrap" align="right">${eur(m.totaal_incl != null ? m.totaal_incl : m.totaal_excl)}</td></tr></table>
+<tr><td style="padding:12px;background:#FFF4E8;font-weight:bold">Richtprijs ${m.totaal_incl != null ? "incl. 6 %" : "excl."} btw</td><td style="padding:12px;background:#FFF4E8;font-weight:bold;font-size:20px;color:#C2691E;white-space:nowrap" align="right">${eur(m.totaal_incl != null ? m.totaal_incl : m.totaal_excl)}</td></tr></table>
 <p style="font-family:Arial,sans-serif;font-size:13px;color:#5B6F80;margin:8px 0 22px">Standaardplaatsing per toestel: boringen, condensafvoer, standaard roosters, aansluiting op het stopcontact, testen en uitleg. Diamantboring droog met stofafzuiging. Toestelprijzen incl. 6&nbsp;% btw en standaardplaatsing (particulier, woning); extra's excl. btw. Bedrijven: 21&nbsp;% btw. Definitieve prijs na gratis plaatsbezoek. Meestal binnen 1 week geplaatst.</p>
 <h3 style="font-family:Arial,sans-serif;font-size:17px;margin:0 0 8px;color:#0A1622">Uw gegevens</h3>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:15px;color:#0A1622">${info}</table>`;
@@ -249,7 +249,7 @@ function leadMailHtml(ctx) {
   ]);
   let aanvraag = "", intern = "", monoHtml = "";
   if (mono) {
-    const units = (mono.units || []).map((u) => `Monoblock ${u.nr}: ${esc(u.model)} (${esc(u.m2)}, ${esc(u.kw)}) – ${u.actief ? "<b>" + (u.prijs_incl != null ? eur(u.prijs_incl) + " incl. btw" : eur(u.prijs)) + "</b>" : "<b style=\"color:#B42318\">niet mogelijk: " + esc(u.reden) + "</b>"}`).join("<br>");
+    const units = (mono.units || []).map((u) => `Monoblock ${u.nr}: ${esc(u.model)} (${esc(u.m2)}, ${esc(u.kw)}) – ${u.actief ? "<b>" + (u.prijs_incl != null ? eur(u.prijs_incl) + " incl. 6 % btw" : eur(u.prijs)) + "</b>" : "<b style=\"color:#B42318\">niet mogelijk: " + esc(u.reden) + "</b>"}`).join("<br>");
     const lines = (mono.lines || []).map((l) => `${esc(l.t)}: <b>${esc(monoRegel(l))}</b>`).join("<br>");
     monoHtml = mrows([
       ["Toestellen", units, true],
@@ -520,7 +520,7 @@ async function processLead(payload, opts) {
     const mono = form === "aircocheck" ? parseMono(d) : null;
     ctx = { d, form, naam, mono, s: null, odoo: null, pogingen: 0 };
     if (form === "aircocheck" && mono) {
-      const units = (mono.units || []).map((u) => `Monoblock ${u.nr}: ${esc(u.model)} (${esc(u.m2)}, ${esc(u.kw)}) – ${u.actief ? (u.prijs_incl != null ? eur(u.prijs_incl) + " incl. btw" : eur(u.prijs)) : "<b style=\"color:#B42318\">NIET MOGELIJK: " + esc(u.reden) + "</b>"}`).join("<br>");
+      const units = (mono.units || []).map((u) => `Monoblock ${u.nr}: ${esc(u.model)} (${esc(u.m2)}, ${esc(u.kw)}) – ${u.actief ? (u.prijs_incl != null ? eur(u.prijs_incl) + " incl. 6 % btw" : eur(u.prijs)) : "<b style=\"color:#B42318\">NIET MOGELIJK: " + esc(u.reden) + "</b>"}`).join("<br>");
       const lines = (mono.lines || []).map((l) => `${esc(l.t)}: <b>${esc(monoRegel(l))}</b>`).join("<br>");
       const description =
         `<p style="font-size:15px;margin:0 0 6px"><b>AIRCOCHECK MONOBLOCK via smartcooling.be</b> &nbsp; <span style="background:#2471a3;color:#fff;border-radius:10px;padding:2px 10px;font-weight:700">RICHTPRIJS GETOOND</span></p>` +

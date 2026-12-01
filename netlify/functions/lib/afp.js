@@ -118,9 +118,9 @@ function vanWebsite(payload, extra) {
   if (Array.isArray(rooms) && rooms.length) paren.push(["Ruimtes (detail)", rooms.map((r, i) => `Ruimte ${i + 1}: ${[r.type, r.m2].filter(Boolean).join(", ")}${r.kw ? " – ± " + String(r.kw).replace(".", ",") + " kW" : ""}`).join("\n")]);
   const m = monoInfo(d);
   if (m) {
-    paren.push(["Monoblocks", (m.units || []).map((u) => `Monoblock ${u.nr}: ${u.model || ""} (${u.m2 || ""}, ${u.kw || ""}) – ${u.actief ? (u.prijs_incl != null ? "€ " + u.prijs_incl + " incl. btw" : "€ " + u.prijs) : "NIET MOGELIJK: " + (u.reden || "")}`).join("\n")]);
-    paren.push(["Offerteregels (getoond aan de klant)", (m.lines || []).map((l) => `${l.t}: ${l.pi != null ? "€ " + l.pi + " incl. btw" : l.p == null ? (l.txt || "—") : "€ " + l.p + " excl. btw"}`).join("\n")]);
-    if (m.totaal_incl != null) paren.push(["Richtprijs getoond", `€ ${m.totaal_incl} incl. btw (= € ${m.totaal_excl} excl. btw)`]);
+    paren.push(["Monoblocks", (m.units || []).map((u) => `Monoblock ${u.nr}: ${u.model || ""} (${u.m2 || ""}, ${u.kw || ""}) – ${u.actief ? (u.prijs_incl != null ? "€ " + u.prijs_incl + " incl. 6 % btw" : "€ " + u.prijs) : "NIET MOGELIJK: " + (u.reden || "")}`).join("\n")]);
+    paren.push(["Offerteregels (getoond aan de klant)", (m.lines || []).map((l) => `${l.t}: ${l.pi != null ? "€ " + l.pi + " incl. 6 % btw" : l.p == null ? (l.txt || "—") : "€ " + l.p + " excl. btw"}`).join("\n")]);
+    if (m.totaal_incl != null) paren.push(["Richtprijs getoond", `€ ${m.totaal_incl} incl. 6 % btw (= € ${m.totaal_excl} excl. btw)`]);
     else if (m.totaal_excl != null) paren.push(["Richtprijs getoond", `€ ${m.totaal_excl} excl. btw`]);
   }
   for (const k of Object.keys(d)) if (!HERKOMST.includes(k)) neem(k);
@@ -135,7 +135,7 @@ function vanWebsite(payload, extra) {
     naam: volNaam(d) || d.naam_vol || d.email || "Onbekend", telefoon: txt(d.telefoon || d.gsm).slice(0, 40), email: txt(d.email).slice(0, 160),
     straat: straat.slice(0, 160), postcode: txt(d.postcode).slice(0, 12), gemeente: txt(d.gemeente).slice(0, 80),
     bron: meta ? "Meta" : "Website", externe_id: externeIdWebsite(payload), aanvraag: rg,
-    richtprijs: m && m.totaal_incl != null ? `€ ${m.totaal_incl} incl. btw` : m && m.totaal_excl != null ? `€ ${m.totaal_excl} excl. btw` : (extra && extra.band ? `${extra.band} (incl. plaatsing)` : ""),
+    richtprijs: m && m.totaal_incl != null ? `€ ${m.totaal_incl} incl. 6 % btw` : m && m.totaal_excl != null ? `€ ${m.totaal_excl} excl. btw` : (extra && extra.band ? `${extra.band} (incl. plaatsing)` : ""),
     monoblock: Boolean(m) || /monoblock/i.test(d.systeem || ""),
     toestemming: true, // het formulier zegt "Door te verzenden gaat u akkoord met ons privacybeleid"
   };
