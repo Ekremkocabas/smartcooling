@@ -339,7 +339,9 @@ async function sendLeadMail(ctx) {
   const ok = ctx.odoo && ctx.odoo.leadId;
   const temp = ctx.s ? ctx.s.temp : mono ? "HEET" : shortTemp(d);
   const meta = isMetaLead(d);
-  const prefix = (meta ? "📣 META · " : "🌐 SITE · ") + (!ok ? "⚠ NIET IN ODOO · " + type : (temp === "HEET" ? "🔥 HEET" : temp === "WARM" ? "🟠 WARM" : "🔵 LAUW") + " · " + type);
+  // Meta (11/12/2026, Ekrem): merk + model bovenaan in het onderwerp, bv. "📣 META · 🔥 HEET · Toshiba Shorai Curve · naam · gemeente · km"
+  const typeOnderwerp = meta && d.systeem && type !== "Monoblock" ? d.systeem : type;
+  const prefix = (meta ? "📣 META · " : "🌐 SITE · ") + (!ok ? "⚠ NIET IN ODOO · " + typeOnderwerp : (temp === "HEET" ? "🔥 HEET" : temp === "WARM" ? "🟠 WARM" : "🔵 LAUW") + " · " + typeOnderwerp);
   const extra = ctx.kras && ctx.kras.korting ? "🎟 Kraskaart € " + ctx.kras.korting + " · " + ctx.kras.code : form === "kras" ? "🎟 Kraskaart € " + (d.korting || "?") + " · " + (d.code || "") : mono ? eur(mono.totaal_excl) : ctx.s && ctx.s.rooms.length ? ctx.s.rooms.length + (ctx.s.rooms.length === 1 ? " ruimte" : " ruimtes") : "";
   const herhaal = ctx.eerder ? "🔁 OPNIEUW INGEVULD (eerder " + ctx.eerder.datum + ") – BEL DRINGEND · " : "";
   const subject = [herhaal + prefix, d.naam || naam || "onbekend", d.gemeente, extra, ctx.afstand && ctx.afstand.km != null ? Math.round(ctx.afstand.km) + " km" : ""].filter(Boolean).join(" · ");

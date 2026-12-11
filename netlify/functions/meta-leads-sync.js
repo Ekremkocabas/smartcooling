@@ -130,6 +130,11 @@ function toPayload(lead, formName) {
   const achternaam = get(f, "last") || full.split(" ").slice(1).join(" ");
   const q = vragen(f);
   const titel = (formName.split("|").map((s) => s.trim()).filter(Boolean)[2] || "Meta-advertentie").replace(/Mitubishi/i, "Mitsubishi");
+  // v3.3 (11/12/2026): één formulier voor meerdere modellen (bv. Toshiba Shorai Curve + Yukai Plus):
+  // het model komt uit de advertentienaam ("Toshiba Shorai Curve | Statisch") als die met hetzelfde merk begint.
+  const merk = (titel.split(" ")[0] || "").toLowerCase();
+  const adModel = String(lead.ad_name || "").split("|")[0].trim();
+  const model = merk && adModel.toLowerCase().startsWith(merk) && adModel.length > titel.length ? adModel : titel;
   const naamVol = [voornaam, achternaam].filter(Boolean).join(" ");
   const bericht = [
     q.rest.join("\n"),
@@ -141,14 +146,14 @@ function toPayload(lead, formName) {
       voornaam, naam: achternaam,
       email: get(f, "email"), telefoon: get(f, "phone"),
       straat: get(f, "street"), postcode: get(f, "zip"), gemeente: gemeenteVan(f),
-      systeem: titel,
+      systeem: model,
       // "4 of meer" in het formulier blijft "4 of meer ruimtes" (het formulier vraagt maar 3 groottes)
       aantal: q.aantal ? `${q.aantal}${q.meer ? " of meer" : ""} ${Number(q.aantal) === 1 && !q.meer ? "ruimte" : "ruimtes"}` : "",
-      ruimtes_m2: q.ruimtes.join("\n"),
+      ruimtes_m2: q.ruimtes.join("\n") + (q.meer && q.ruimtes.length ? "\nRuimte 4 en meer: niet gevraagd in het formulier – navragen" : ""),
       plaatsingsdatum: q.plaatsing, belmoment: q.belmoment,
       bericht,
       bron_pagina: `Meta-advertentie – ${titel} – ${lead.ad_name || ""}`.trim().replace(/ –$/, ""),
-      lead_titel: `Meta ${titel} - ${naamVol || "onbekend"}${gemeenteVan(f) ? " (" + gemeenteVan(f) + ")" : ""}`,
+      lead_titel: `Meta ${model} - ${naamVol || "onbekend"}${gemeenteVan(f) ? " (" + gemeenteVan(f) + ")" : ""}`,
       naam_vol: naamVol,
     },
   };
