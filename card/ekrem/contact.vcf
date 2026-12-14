@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Kocabas;Ekrem;;;
+FN:Ekrem Kocabas
+ORG:Smart Cooling
+TITLE:Extern adviseur business development
+TEL;TYPE=WORK,CELL,VOICE:+32470961121
+EMAIL;TYPE=INTERNET,WORK:info@smartcooling.be
+ADR;TYPE=WORK:;;Lochtemanweg 96/10;Heusden-Zolder;;3550;Belgium
+URL:https://smartcooling.be/
+NOTE:Smart Cooling (Smart Tech BV) - Erkend koeltechnisch bedrijf ENREF/03568. Airco-installatie voor woning en bedrijf (single split\, multisplit\, monoblock) en herstellingen in heel Limburg en omgeving. Gratis offerte: https://smartcooling.be/aircocheck/
+END:VCARD
