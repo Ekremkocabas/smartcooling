@@ -487,3 +487,5 @@ button[disabled],.btn[disabled]{background:var(--line,#DCE7EE);color:var(--slate
 /* startpagina: lichtere sluier, zodat de foto's levendiger zijn */
 .hero-c .bg:after{background:linear-gradient(180deg,rgba(245,250,253,.20),rgba(245,250,253,.36) 55%,rgba(245,250,253,.80))}
 .hero-c h1{text-shadow:0 0 18px rgba(255,255,255,.85)}
+/* startpagina: video bovenaan uitlijnen, zodat de toestellen (hoog aan de muur) nooit wegvallen op brede schermen */
+.hero-c .bg img,.hero-c .bg video{object-position:50% 0}
