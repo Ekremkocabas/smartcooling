@@ -518,3 +518,5 @@ button[disabled],.btn[disabled]{background:var(--line,#DCE7EE);color:var(--slate
 .hero-media .hero-merk img.hm-logo{position:static;inset:auto;width:auto;object-fit:contain;flex:none}
 .hero-media .hero-merk img.hm-logo{height:20px}.hero-media .hero-merk img.hm-logo[data-b="lg"]{height:28px}.hero-media .hero-merk img.hm-logo[data-b="mitsubishi-electric"]{height:17px}
 @media(max-width:700px){.hero-media .hero-merk img.hm-logo{height:15px}.hero-media .hero-merk img.hm-logo[data-b="lg"]{height:21px}.hero-media .hero-merk img.hm-logo[data-b="mitsubishi-electric"]{height:12px}}
+.hero-media .hero-merk img.hm-logo[data-b="mitsubishi-electric"]{height:26px}
+@media(max-width:700px){.hero-media .hero-merk img.hm-logo[data-b="mitsubishi-electric"]{height:19px}}
