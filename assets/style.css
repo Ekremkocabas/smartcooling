@@ -375,3 +375,86 @@ h2[id]{scroll-margin-top:96px}
 @media(min-width:700px) and (max-width:1023px){.hmodels{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.hm-t{grid-column:1/-1}.hm{flex-direction:column;align-items:stretch;gap:8px;padding:8px 8px 12px}.hm-i{width:100%;height:112px}.hm-b{padding:0 6px}.hm:after{display:none}}
 @media(min-width:1024px){.hero-split{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:center}.hmodels{margin-top:0;gap:12px}.hm{gap:16px;padding:8px 18px 8px 8px}.hm-i{width:88px;height:88px}.hm-b b{font-size:1.12rem}.hm-b span{font-size:.9rem}}
 @media(prefers-reduced-motion:reduce){.hm{transition:none}.hm:hover{transform:none}}
+
+/* Hallmark polish (2026-12): contrast, focus, labels, hero. Look and layout unchanged. */
+:root{--link:#14709F;--star:#9A5B00;--wa:#0B7A3B;--field:#8FA3B3}
+html,body{overflow-x:clip}
+h1,h2,h3{overflow-wrap:break-word;min-width:0}
+a{color:var(--link)}
+.mbrand,.card.img .more,.pill,.acresume button{color:var(--link)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.topbar :focus-visible,.sec.dark :focus-visible,footer :focus-visible{outline-color:#fff}
+.btn:active{transform:translateY(1px)}
+button[disabled],.btn[disabled]{background:var(--line,#DCE7EE);color:var(--slate);cursor:not-allowed;opacity:1}
+.btn.w{background:var(--wa);color:#fff}
+.stars{color:var(--star)}
+.topbar .stars,.sec.dark .stars,.hero:not(.hero-c) .stars{color:var(--warm)}
+.form input,.form select,.form textarea,.acl input{border-color:var(--field)}
+.hero-c .btn.s{color:var(--ink);border-color:rgba(10,22,34,.35)}
+.sep{display:inline-block;width:1px;height:.9em;background:currentColor;opacity:.35;margin:0 .7em;vertical-align:-.1em}
+.hero-c{min-height:auto}
+.hero-c .wrap{padding-top:40px;padding-bottom:48px}
+.hero-c .hero-logo{width:min(44vw,260px);margin-bottom:18px}
+.hero-c h1{font-size:clamp(2.2rem,6vw,4rem)}
+.hero-c h1 em{color:inherit}
+.hero .acts{margin-top:22px}
+.hero .proof{margin-top:22px}
+@media(max-width:700px){.hero-c .hero-logo{width:min(40vw,160px);margin-bottom:10px}.hero-c .wrap{padding-top:22px;padding-bottom:30px}}
+.kicker{text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--link)}
+.hero .kicker{text-transform:none;letter-spacing:0;font-size:.95rem}
+.cta-band .btn.s,.sec .cta-band .btn.s{color:#fff;border-color:rgba(255,255,255,.45)}
+.cta-band :focus-visible,.hero:not(.hero-c) :focus-visible{outline-color:#fff}
+:root{--field:#6F8494}
+.hero-c .stars{color:#7A4800}
+@media(max-width:959px){.hdr .cta{display:inline-flex;margin-left:auto;padding:10px 16px;font-size:.92rem;min-height:44px;white-space:nowrap}.hdr .wrap{gap:10px}}
+
+.grid.c5{grid-template-columns:minmax(0,1fr)}@media(min-width:640px){.grid.c5{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:960px){.grid.c5{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1180px){.grid.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.steps .card{padding-left:16px;padding-right:16px}}
+/* Stappen: kleurige lijnfiguren (Hairline) */
+.steps .fig{aspect-ratio:5/4;margin:-4px -6px 8px;--hairline-plate:#FFFFFF;--hairline-edge:#3E6178;--hairline-mid:#5E7C90;--hairline-lo:#A9BFCC;--hairline-hi:#0E8FD6;--hairline-stroke:1.15}
+.steps .fig svg text{stroke:none;font-family:Archivo,system-ui,sans-serif;font-weight:800}
+.steps .fig .sc-skin{fill:#F6D2B4}
+.steps .fig .sc-hair{fill:#3B2A22;stroke:#3B2A22}
+.steps .fig .sc-shirt-warm{fill:#FFC44D}
+.steps .fig .sc-shirt-blue{fill:#5BC0F0}
+.steps .fig .sc-trousers{fill:#3E5A75}
+.steps .fig .sc-arm-o{stroke:#3E6178;stroke-width:6px}
+.steps .fig .sc-arm-i{stroke:#F6D2B4;stroke-width:3.6px}
+.steps .fig .sc-arm-warm{stroke:#FFC44D}
+.steps .fig .sc-arm-blue{stroke:#5BC0F0}
+.steps .fig .sc-phone{fill:#2F3E4C}
+.steps .fig .sc-desk{fill:#E9C79A}
+.steps .fig .sc-tile-a{fill:#FFF3DA}
+.steps .fig .sc-tile-b{fill:#E3F4FC}
+.steps .fig .sc-env{fill:#FFFFFF}
+.steps .fig .sc-env-flap{fill:#FFE7A8}
+.steps .fig .sc-ring{stroke:#1BA65A;stroke-width:1.6px}
+.steps .fig .sc-headset{stroke:#2F3E4C;stroke-width:1.8px}
+.steps .fig .sc-paper{fill:#FFFFFF}
+.steps .fig .sc-paper2{fill:#EEF6FB}
+.steps .fig text.sc-title{fill:#1BA65A}
+.steps .fig text.sc-small{fill:#14709F;font-weight:700}
+.steps .fig text.sc-euro{fill:#1BA65A}
+.steps .fig .sc-total{fill:#E6F7EE}
+.steps .fig .sc-ink{stroke:#14709F;stroke-width:1.5px}
+.steps .fig .sc-green,.steps .fig .sc-stamp{stroke:#1BA65A;stroke-width:2.2px}
+.steps .fig .sc-pen{stroke:#1E8FC6}
+.steps .fig .sc-wall{fill:#FFF6E8}
+.steps .fig .sc-floor{fill:#F3E6D2}
+.steps .fig .sc-glass{fill:#D6F0FB}
+.steps .fig .sc-tape,.steps .fig .sc-tape-case{fill:#FFC933}
+.steps .fig .sc-hook{fill:#8A99A6}
+.steps .fig .sc-tick{stroke:#3B2A22}
+.steps .fig .sc-unit{fill:#FFFFFF}
+.steps .fig .sc-unit-out{fill:#F1F5F8}
+.steps .fig .sc-feet{fill:#C9D3DA}
+.steps .fig .sc-pipe{stroke:#C9782E;stroke-width:2.4px}
+.steps .fig .sc-fan{stroke:#0E8FD6}
+.steps .fig .sc-bar{fill:#D8E1E8}
+.steps .fig .sc-gauge-b,.steps .fig .sc-knob-b{fill:#3DA5E8}
+.steps .fig .sc-gauge-r,.steps .fig .sc-knob-r{fill:#EF5A4C}
+.steps .fig .sc-hose-o{stroke:#3E6178;stroke-width:4.4px}
+.steps .fig .sc-hose{stroke-width:2.6px}
+.steps .fig .sc-hose-b{stroke:#3DA5E8}
+.steps .fig .sc-hose-y{stroke:#FFC933}
+.steps .fig .sc-hose-r{stroke:#EF5A4C}
+@media(max-width:959px){.steps .fig{max-width:300px}}
