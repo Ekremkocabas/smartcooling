@@ -509,3 +509,9 @@ button[disabled],.btn[disabled]{background:var(--line,#DCE7EE);color:var(--slate
 .hero-split .hero-logo{width:min(30vw,190px);margin-bottom:14px}.hero-split .proof{gap:8px}
 @media(min-width:901px){.hero-split .wrap{max-width:none;padding-left:max(20px,calc((100% - 1140px)/2));padding-right:0;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:clamp(40px,4vw,72px)}.hero-split .hero-media{border-radius:22px 0 0 22px;box-shadow:0 22px 60px rgba(13,27,42,.18)}}
 @media(min-width:901px){.hero-split .hero-media{align-self:start}}
+.hero-split .hero-merk{display:flex;align-items:center;gap:12px;padding:9px 18px 9px 16px;font-size:1rem;box-shadow:0 4px 14px rgba(13,27,42,.14)}
+.hero-merk .hm-logo{display:block;height:20px;width:auto}
+.hero-merk .hm-logo[data-b="lg"]{height:28px}
+.hero-merk .hm-logo[data-b="mitsubishi-electric"]{height:17px}
+.hero-merk span{padding-left:12px;border-left:1px solid rgba(13,27,42,.18);line-height:1.2}
+@media(max-width:700px){.hero-split .hero-merk{gap:9px;padding:6px 12px 6px 11px;font-size:.82rem}.hero-merk .hm-logo{height:15px}.hero-merk .hm-logo[data-b="lg"]{height:21px}.hero-merk .hm-logo[data-b="mitsubishi-electric"]{height:12px}.hero-merk span{padding-left:9px}}
