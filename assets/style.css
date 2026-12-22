@@ -507,3 +507,4 @@ button[disabled],.btn[disabled]{background:var(--line,#DCE7EE);color:var(--slate
 .hero-split .wrap{width:100%;margin-left:auto;margin-right:auto}
 .hero-split h1{max-width:none}
 .hero-split .hero-logo{width:min(30vw,190px);margin-bottom:14px}.hero-split .proof{gap:8px}
+@media(min-width:901px){.hero-split .wrap{max-width:none;padding-left:max(20px,calc((100% - 1140px)/2));padding-right:0;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:clamp(40px,4vw,72px)}.hero-split .hero-media{border-radius:22px 0 0 22px;box-shadow:0 22px 60px rgba(13,27,42,.18)}}
