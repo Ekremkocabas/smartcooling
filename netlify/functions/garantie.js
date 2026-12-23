@@ -10,7 +10,7 @@
 const MAIL_TO = () => process.env.LEAD_MAIL_TO || "info@smartcooling.be";
 const MAIL_FROM = () => process.env.LEAD_MAIL_FROM || "info@smartcooling.be";
 
-const MERKEN = ["Mitsubishi Heavy", "Mitsubishi Electric", "LG", "Daikin", "Nuova", "Tosot", "Ander"];
+const MERKEN = ["Mitsubishi Heavy", "Mitsubishi Electric", "LG", "Daikin", "Panasonic", "Toshiba", "GREE", "Nuova", "Tosot", "Ander"];
 const MAX_BODY = 5.7 * 1024 * 1024;      // tekens JSON (base64 inbegrepen)
 const MAX_TOTAAL = 4 * 1024 * 1024;      // bytes van alle bestanden samen (de pagina mikt op 3,75 MB)
 const MAX_PDF = 1.5 * 1024 * 1024;       // per pdf
