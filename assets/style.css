@@ -520,3 +520,104 @@ button[disabled],.btn[disabled]{background:var(--line,#DCE7EE);color:var(--slate
 @media(max-width:700px){.hero-media .hero-merk img.hm-logo{height:15px}.hero-media .hero-merk img.hm-logo[data-b="lg"]{height:21px}.hero-media .hero-merk img.hm-logo[data-b="mitsubishi-electric"]{height:12px}}
 .hero-media .hero-merk img.hm-logo[data-b="mitsubishi-electric"]{height:26px}
 @media(max-width:700px){.hero-media .hero-merk img.hm-logo[data-b="mitsubishi-electric"]{height:19px}}
+/* 2026-12-23: hero ronde 2: slogan, trap-kop, kleinere foto */
+.hero-slogan,.f-slogan{font-family:var(--fd);font-weight:900;text-transform:uppercase;letter-spacing:.01em;line-height:1;margin:0}
+.hero-slogan .sl-a,.f-slogan .sl-a{color:var(--ink2)}
+.hero-slogan .sl-b,.f-slogan .sl-b{color:var(--ice-d);font-style:italic}
+.hero-slogan{font-size:clamp(1.15rem,1.7vw,1.5rem);margin-bottom:14px}
+.f-slogan{font-size:1.05rem;margin:4px 0 14px}
+.hero-split h1.h1-trap{font-size:clamp(2.2rem,3.5vw,3.35rem);line-height:1.12;letter-spacing:-.02em;margin:0;text-wrap:initial}
+.h1-trap>span{display:block}
+.h1-trap em{font-style:normal}
+.h1-trap .k-blok{display:inline-block;padding:0 .2em .04em;background:url(/assets/v/blok-ijs.svg) center/100% 100% no-repeat;transform:rotate(-1.2deg);color:var(--ink)}
+.h1-trap .k-ijs{color:var(--ice-d);padding-bottom:.14em;background:url(/assets/v/streep-ijs.svg) left bottom/100% .28em no-repeat}
+.h1-trap .k-warm{color:#C2410C;padding-bottom:.14em;background:url(/assets/v/streep-warm.svg) left bottom/100% .28em no-repeat}
+.h1-trap .haak{display:inline-block;width:.62em;height:.55em;margin:0 .12em 0 0;background:url(/assets/v/haak-ijs.svg) center/contain no-repeat;vertical-align:.06em}
+.h1-trap>span:nth-child(2){padding-left:.5em}
+.h1-trap>span:nth-child(3){padding-left:1.1em}
+.h1-trap .h-ico{display:inline-block;width:.5em;height:.5em;vertical-align:.62em;margin-left:.06em}
+.h1-trap .h-sneeuw{color:var(--ice)}
+.h1-trap .h-zon{color:var(--warm)}
+@media(prefers-reduced-motion:no-preference){.h1-trap .h-sneeuw{animation:hSpin 9s linear infinite}.h1-trap .h-zon{animation:hPuls 2.6s ease-in-out infinite}}
+@keyframes hSpin{to{transform:rotate(360deg)}}
+@keyframes hPuls{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(22deg)}}
+.hero-split .lead{font-size:1.06rem;max-width:40ch}
+.hero-bel{margin:8px 0 0;font-size:.95rem;color:var(--ink2)}
+.hero-bel a{font-weight:700;color:var(--link)}
+.hero-split .proof{display:flex;flex-direction:row;flex-wrap:wrap;margin-top:14px}
+.hero-split .proof .pr-m{display:none}
+@media(min-width:901px){
+ .hero-split .wrap{max-width:1240px;padding-left:20px;padding-right:20px;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,3.5vw,56px);padding-top:28px;padding-bottom:36px}
+ .hero-split .hero-media{align-self:center;border-radius:22px;max-width:600px;justify-self:end;width:100%}
+}
+@media(max-width:900px){
+ .hero-split .proof .pr-m{display:inline-flex}
+ .hero-slogan{margin:4px 0 10px}
+ .hero-split h1.h1-trap{font-size:clamp(1.9rem,8vw,2.5rem)}
+ .h1-trap>span:nth-child(2),.h1-trap>span:nth-child(3){padding-left:0}
+ .h1-trap .haak{display:none}
+ .hero-split .lead{margin-left:auto;margin-right:auto}
+}
+.h1-trap .pt{margin-left:-.1em}
+.h1-trap .k-warm+.pt{margin-left:0}
+/* 2026-12-23: merk beter zichtbaar */
+.logo img{height:50px}
+header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
+.topbar{font-size:.95rem}
+.topbar .wrap{min-height:44px}
+.topbar .wrap>span:first-child .green{font-size:.95rem}
+.hero-slogan{font-size:clamp(1.45rem,2.2vw,2.05rem);margin-bottom:16px}
+@media(prefers-reduced-motion:no-preference){.hero-slogan .sl-a,.hero-slogan .sl-b{display:inline-block;animation:slIn .7s cubic-bezier(.2,.8,.2,1.2) both}.hero-slogan .sl-b{animation-delay:.25s}}
+@keyframes slIn{from{transform:translateX(-14px) skewX(-6deg)}to{transform:none}}
+.f-slogan{font-size:1.3rem}
+.ftr .f-slogan .sl-a{color:#fff}
+.ftr .f-slogan .sl-b{color:var(--ice)}
+@media(max-width:900px){.logo img{height:40px}header .wrap,.nav .wrap,.hdr .wrap{min-height:70px}.topbar .wrap>span:first-child .green{font-size:.85rem}.topbar .wrap{min-height:36px}.hero-slogan{font-size:1.3rem}}
+.hdr .logo img{height:52px}
+@media(max-width:900px){.hdr .logo img{height:42px}}
+/* slogan 3D + schuin (Ekrem 23/12) */
+.hero-slogan{display:inline-block;transform:rotate(-3deg) skewX(-6deg);transform-origin:left center;margin-top:6px}
+.hero-slogan .sl-a{text-shadow:1px 1px 0 #8FD6F2,2px 2px 0 #6CC4EC,3px 3px 0 #46B4E8,5px 7px 12px rgba(10,22,34,.25)}
+.hero-slogan .sl-b{text-shadow:1px 1px 0 #0F6CA6,2px 2px 0 #0B5A8C,3px 3px 0 #0A4A74,5px 7px 12px rgba(10,22,34,.25)}
+@media(prefers-reduced-motion:no-preference){.hero-slogan .sl-a,.hero-slogan .sl-b{animation:none}.hero-slogan{animation:slIn2 .8s cubic-bezier(.2,.8,.2,1.25) both}}
+@keyframes slIn2{from{transform:translateX(-18px) rotate(-6deg) skewX(-10deg)}to{transform:rotate(-3deg) skewX(-6deg)}}
+@media(max-width:900px){.hero-slogan{transform-origin:center}}
+/* slogan groter + blijft zacht bewegen; tekst eronder kleiner (Ekrem 23/12) */
+.hero-slogan{font-size:clamp(1.7rem,2.7vw,2.5rem);margin-bottom:18px}
+.hero-split h1.h1-trap{font-size:clamp(1.9rem,2.9vw,2.75rem)}
+.hero-split .lead{font-size:.98rem}
+.hero-split .hero-sub{font-size:.85rem}
+.hero-split .proof{font-size:.8rem}
+@media(prefers-reduced-motion:no-preference){.hero-slogan{animation:slIn2 .8s cubic-bezier(.2,.8,.2,1.25) both,slZwev 4.5s ease-in-out .9s infinite}}
+@keyframes slZwev{0%,100%{transform:rotate(-3deg) skewX(-6deg) translateY(0)}50%{transform:rotate(-1.5deg) skewX(-6deg) translateY(-4px) scale(1.02)}}
+@media(max-width:900px){.hero-slogan{font-size:1.5rem}.hero-split h1.h1-trap{font-size:clamp(1.7rem,7vw,2.2rem)}}
+@media(max-width:440px){.hero-slogan{font-size:1.22rem;white-space:nowrap}}
+@media(min-width:901px){.hero-slogan{font-size:clamp(1.7rem,2.6vw,2.2rem);white-space:nowrap}}
+/* slogan: wind rond "Stay cool", "choose smart" slaat in met barst (Ekrem 23/12) */
+.hero-slogan .sl-a,.hero-slogan .sl-b{position:relative;display:inline-block}
+.hero-slogan .sl-t{position:relative;z-index:1}
+.sl-wind{position:absolute;left:-14%;top:-30%;width:128%;height:160%;z-index:0;overflow:visible;pointer-events:none}
+.sl-wind path{stroke:var(--ice);stroke-width:2.6;opacity:.75;stroke-dasharray:46 260}
+.sl-wind .w2{stroke:var(--ice-l);stroke-width:2.2}
+.sl-wind .w3{stroke:var(--ice-d);stroke-width:1.8;opacity:.5}
+.sl-wind .w4{stroke-dasharray:none;stroke-width:2;opacity:.55}
+.sl-crack{position:absolute;left:50%;bottom:-38%;width:120%;height:120%;transform:translateX(-50%);z-index:0;overflow:visible;pointer-events:none}
+.sl-crack path{stroke:var(--ink2);stroke-width:2;opacity:.45}
+.hero-slogan{animation:none!important}
+@media(prefers-reduced-motion:no-preference){
+ .sl-wind .w1{animation:wGust 2.6s linear infinite}
+ .sl-wind .w2{animation:wGust 3.1s linear .5s infinite}
+ .sl-wind .w3{animation:wGust 3.6s linear 1.1s infinite}
+ .sl-wind .w4{animation:wCurl 2.6s ease-in-out infinite;transform-origin:212px 30px}
+ .hero-slogan .sl-a .sl-t{display:inline-block;animation:wSway 2.6s ease-in-out infinite;transform-origin:left bottom}
+ .hero-slogan .sl-b .sl-t{display:inline-block;animation:bDrop .55s cubic-bezier(.3,1.6,.5,1) .5s both,bHit 6s ease-in-out 4s infinite}
+ .sl-crack path{stroke-dasharray:40;stroke-dashoffset:40;animation:cDraw .35s ease-out 1s forwards}
+ .hero-slogan .sl-b{animation:bShake .3s linear .95s 1}
+}
+@keyframes wGust{from{stroke-dashoffset:306}to{stroke-dashoffset:0}}
+@keyframes wCurl{0%,100%{transform:rotate(0);opacity:.2}50%{transform:rotate(-25deg);opacity:.6}}
+@keyframes wSway{0%,100%{transform:skewX(0)}50%{transform:skewX(-7deg) translateX(2px)}}
+@keyframes bDrop{0%{transform:scale(2.3);opacity:0}70%{transform:scale(.93);opacity:1}100%{transform:scale(1)}}
+@keyframes bHit{0%,90%,100%{transform:scale(1)}93%{transform:scale(1.12) translateY(-3px)}96%{transform:scale(.95)}}
+@keyframes cDraw{to{stroke-dashoffset:0}}
+@keyframes bShake{0%,100%{transform:none}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,0)}}
