@@ -592,3 +592,4 @@ header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
 @keyframes slZwev{0%,100%{transform:rotate(-3deg) skewX(-6deg) translateY(0)}50%{transform:rotate(-1.5deg) skewX(-6deg) translateY(-4px) scale(1.02)}}
 @media(max-width:900px){.hero-slogan{font-size:1.5rem}.hero-split h1.h1-trap{font-size:clamp(1.7rem,7vw,2.2rem)}}
 @media(max-width:440px){.hero-slogan{font-size:1.22rem;white-space:nowrap}}
+@media(min-width:901px){.hero-slogan{font-size:clamp(1.7rem,2.6vw,2.2rem);white-space:nowrap}}
