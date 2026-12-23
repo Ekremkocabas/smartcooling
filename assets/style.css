@@ -593,3 +593,31 @@ header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
 @media(max-width:900px){.hero-slogan{font-size:1.5rem}.hero-split h1.h1-trap{font-size:clamp(1.7rem,7vw,2.2rem)}}
 @media(max-width:440px){.hero-slogan{font-size:1.22rem;white-space:nowrap}}
 @media(min-width:901px){.hero-slogan{font-size:clamp(1.7rem,2.6vw,2.2rem);white-space:nowrap}}
+/* slogan: wind rond "Stay cool", "choose smart" slaat in met barst (Ekrem 23/12) */
+.hero-slogan .sl-a,.hero-slogan .sl-b{position:relative;display:inline-block}
+.hero-slogan .sl-t{position:relative;z-index:1}
+.sl-wind{position:absolute;left:-14%;top:-30%;width:128%;height:160%;z-index:0;overflow:visible;pointer-events:none}
+.sl-wind path{stroke:var(--ice);stroke-width:2.6;opacity:.75;stroke-dasharray:46 260}
+.sl-wind .w2{stroke:var(--ice-l);stroke-width:2.2}
+.sl-wind .w3{stroke:var(--ice-d);stroke-width:1.8;opacity:.5}
+.sl-wind .w4{stroke-dasharray:none;stroke-width:2;opacity:.55}
+.sl-crack{position:absolute;left:50%;bottom:-38%;width:120%;height:120%;transform:translateX(-50%);z-index:0;overflow:visible;pointer-events:none}
+.sl-crack path{stroke:var(--ink2);stroke-width:2;opacity:.45}
+.hero-slogan{animation:none!important}
+@media(prefers-reduced-motion:no-preference){
+ .sl-wind .w1{animation:wGust 2.6s linear infinite}
+ .sl-wind .w2{animation:wGust 3.1s linear .5s infinite}
+ .sl-wind .w3{animation:wGust 3.6s linear 1.1s infinite}
+ .sl-wind .w4{animation:wCurl 2.6s ease-in-out infinite;transform-origin:212px 30px}
+ .hero-slogan .sl-a .sl-t{display:inline-block;animation:wSway 2.6s ease-in-out infinite;transform-origin:left bottom}
+ .hero-slogan .sl-b .sl-t{display:inline-block;animation:bDrop .55s cubic-bezier(.3,1.6,.5,1) .5s both,bHit 6s ease-in-out 4s infinite}
+ .sl-crack path{stroke-dasharray:40;stroke-dashoffset:40;animation:cDraw .35s ease-out 1s forwards}
+ .hero-slogan .sl-b{animation:bShake .3s linear .95s 1}
+}
+@keyframes wGust{from{stroke-dashoffset:306}to{stroke-dashoffset:0}}
+@keyframes wCurl{0%,100%{transform:rotate(0);opacity:.2}50%{transform:rotate(-25deg);opacity:.6}}
+@keyframes wSway{0%,100%{transform:skewX(0)}50%{transform:skewX(-7deg) translateX(2px)}}
+@keyframes bDrop{0%{transform:scale(2.3);opacity:0}70%{transform:scale(.93);opacity:1}100%{transform:scale(1)}}
+@keyframes bHit{0%,90%,100%{transform:scale(1)}93%{transform:scale(1.12) translateY(-3px)}96%{transform:scale(.95)}}
+@keyframes cDraw{to{stroke-dashoffset:0}}
+@keyframes bShake{0%,100%{transform:none}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,0)}}
