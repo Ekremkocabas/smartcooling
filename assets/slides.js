@@ -2,24 +2,22 @@
    Zonder JavaScript blijft de eerste foto gewoon staan. */
 (function(){
   var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function ready(im){im.loading='eager';return im.decode?im.decode().catch(function(){}):Promise.resolve()}
-  /* zet foto n in beeld; dir 1 = van rechts, -1 = van links */
+  function ready(im){im=im.matches('img')?im:im.querySelector('img');im.loading='eager';return im.decode?im.decode().catch(function(){}):Promise.resolve()}
+  /* zet foto n in beeld: de nieuwe vloeit over de vorige heen */
   function slider(imgs,onshow){
     var cur=0,want=0,busy=0;
     imgs.forEach(function(im,i){im.hidden=false;im.classList.toggle('on',i===0);if(i)im.setAttribute('aria-hidden','true')});
     return{
       get cur(){return cur},get want(){return want},n:imgs.length,
-      go:function(n,dir){
+      go:function(n){
         n=(n+imgs.length)%imgs.length;want=n;
-        var t=++busy;dir=dir||(n>cur?1:-1);
+        var t=++busy;
         ready(imgs[n]).then(function(){
           if(t!==busy||n===cur)return;
           var a=imgs[cur],b=imgs[n];
-          imgs.forEach(function(im){im.classList.add('still')});
-          b.style.setProperty('--x',dir*100+'%');void b.offsetWidth;
-          b.classList.remove('still');a.classList.remove('still');
-          a.style.setProperty('--x',-dir*100+'%');
-          a.classList.remove('on');b.classList.add('on');
+          imgs.forEach(function(im){im.classList.remove('was')});
+          a.classList.add('was');a.classList.remove('on');b.classList.add('on');
+          setTimeout(function(){a.classList.remove('was')},520);
           a.setAttribute('aria-hidden','true');b.removeAttribute('aria-hidden');
           cur=n;onshow(n);ready(imgs[(n+1)%imgs.length]);
         });
@@ -53,16 +51,32 @@
     box.classList.add('slides');
     function mark(n){sw.forEach(function(s,i){s.classList.toggle('nu',i===n)})}
     var s=slider(imgs,mark);mark(0);
-    cards.push(auto(box.parentNode,3200,function(){s.go(s.cur+1,1)},(k%4)*450));
+    cards.push(auto(box.parentNode,1500,function(){s.go(s.cur+1)},(k%4)*220));
   });
-  var chips=document.querySelector('.fchips');
-  if(chips&&cards.length&&!calm){
-    var p=btn('fchip fpause','Fotoslides pauzeren',PAUSE);
+  /* grote foto bovenaan de toestellenpagina */
+  document.querySelectorAll('.stage').forEach(function(g){
+    var st=[].slice.call(g.querySelectorAll('.st'));
+    var dots=document.createElement('span');dots.className='sdots';dots.setAttribute('aria-hidden','true');
+    st.forEach(function(){dots.appendChild(document.createElement('i'))});g.appendChild(dots);
+    function mark(n){[].forEach.call(dots.children,function(d,i){d.classList.toggle('on',i===n)});st.forEach(function(x,i){x.tabIndex=i===n?0:-1})}
+    g.classList.add('slides');
+    var s=slider(st,mark);mark(0);
+    cards.push(auto(g,2600,function(){s.go(s.cur+1)}));
+  });
+  var rust=document.querySelector('.mrust');
+  if(rust&&cards.length&&!calm){
+    var p=btn('fpause','Fotoslides pauzeren',PAUSE);
     p.addEventListener('click',function(){
       var v=!cards[0].off;cards.forEach(function(c){c.set(v)});
       p.innerHTML=v?PLAY:PAUSE;p.setAttribute('aria-label',v?'Fotoslides afspelen':'Fotoslides pauzeren');
     });
-    chips.appendChild(p);
+    rust.appendChild(p);
+  }
+
+  /* iconen bewegen enkel als ze in beeld zijn */
+  if(!calm){
+    var io=new IntersectionObserver(function(e){e.forEach(function(x){x.target.classList.toggle('leef',x.isIntersecting)})},{rootMargin:'60px'});
+    document.querySelectorAll('.ic').forEach(function(i){io.observe(i)});
   }
 
   /* 2. fotogalerij op de toestelpagina */
@@ -83,12 +97,12 @@
     var gm;
     function tag(){var m=imgs[s.cur].dataset.m;if(!m)return;if(!gm){gm=document.createElement('span');box.append(gm)}gm.className='gm'+(m==='Vorig model'?' oud':'');gm.textContent=m}
     tag();
-    var a=auto(box,4000,function(){s.go(s.cur+1,1)});
+    var a=auto(box,2400,function(){s.go(s.cur+1)});
     function set(v){a.set(v);pp.innerHTML=v?PLAY:PAUSE;pp.setAttribute('aria-label',v?'Fotoslides afspelen':'Fotoslides pauzeren')}
     set(false);
-    pp.addEventListener('click',function(){var v=!a.off;set(v);if(!v)s.go(s.cur+1,1)});
-    prev.addEventListener('click',function(){set(true);s.go(s.want-1,-1)});
-    next.addEventListener('click',function(){set(true);s.go(s.want+1,1)});
+    pp.addEventListener('click',function(){var v=!a.off;set(v);if(!v)s.go(s.cur+1)});
+    prev.addEventListener('click',function(){set(true);s.go(s.want-1)});
+    next.addEventListener('click',function(){set(true);s.go(s.want+1)});
     bs.forEach(function(b){b.addEventListener('click',function(){
       set(true);for(var i=0;i<imgs.length;i++)if(imgs[i].dataset.c===b.dataset.c)return s.go(i);
     })});
@@ -96,7 +110,7 @@
     box.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
     box.addEventListener('touchend',function(e){
       if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
-      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){set(true);s.go(s.want+(dx<0?1:-1),dx<0?1:-1)}
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){set(true);s.go(s.want+(dx<0?1:-1))}
     },{passive:true});
   });
 })();
