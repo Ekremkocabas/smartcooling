@@ -582,3 +582,13 @@ header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
 @media(prefers-reduced-motion:no-preference){.hero-slogan .sl-a,.hero-slogan .sl-b{animation:none}.hero-slogan{animation:slIn2 .8s cubic-bezier(.2,.8,.2,1.25) both}}
 @keyframes slIn2{from{transform:translateX(-18px) rotate(-6deg) skewX(-10deg)}to{transform:rotate(-3deg) skewX(-6deg)}}
 @media(max-width:900px){.hero-slogan{transform-origin:center}}
+/* slogan groter + blijft zacht bewegen; tekst eronder kleiner (Ekrem 23/12) */
+.hero-slogan{font-size:clamp(1.7rem,2.7vw,2.5rem);margin-bottom:18px}
+.hero-split h1.h1-trap{font-size:clamp(1.9rem,2.9vw,2.75rem)}
+.hero-split .lead{font-size:.98rem}
+.hero-split .hero-sub{font-size:.85rem}
+.hero-split .proof{font-size:.8rem}
+@media(prefers-reduced-motion:no-preference){.hero-slogan{animation:slIn2 .8s cubic-bezier(.2,.8,.2,1.25) both,slZwev 4.5s ease-in-out .9s infinite}}
+@keyframes slZwev{0%,100%{transform:rotate(-3deg) skewX(-6deg) translateY(0)}50%{transform:rotate(-1.5deg) skewX(-6deg) translateY(-4px) scale(1.02)}}
+@media(max-width:900px){.hero-slogan{font-size:1.5rem}.hero-split h1.h1-trap{font-size:clamp(1.7rem,7vw,2.2rem)}}
+@media(max-width:440px){.hero-slogan{font-size:1.22rem;white-space:nowrap}}
