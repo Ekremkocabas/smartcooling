@@ -560,3 +560,18 @@ button[disabled],.btn[disabled]{background:var(--line,#DCE7EE);color:var(--slate
 }
 .h1-trap .pt{margin-left:-.1em}
 .h1-trap .k-warm+.pt{margin-left:0}
+/* 2026-12-23: merk beter zichtbaar */
+.logo img{height:50px}
+header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
+.topbar{font-size:.95rem}
+.topbar .wrap{min-height:44px}
+.topbar .wrap>span:first-child .green{font-size:.95rem}
+.hero-slogan{font-size:clamp(1.45rem,2.2vw,2.05rem);margin-bottom:16px}
+@media(prefers-reduced-motion:no-preference){.hero-slogan .sl-a,.hero-slogan .sl-b{display:inline-block;animation:slIn .7s cubic-bezier(.2,.8,.2,1.2) both}.hero-slogan .sl-b{animation-delay:.25s}}
+@keyframes slIn{from{transform:translateX(-14px) skewX(-6deg)}to{transform:none}}
+.f-slogan{font-size:1.3rem}
+.ftr .f-slogan .sl-a{color:#fff}
+.ftr .f-slogan .sl-b{color:var(--ice)}
+@media(max-width:900px){.logo img{height:40px}header .wrap,.nav .wrap,.hdr .wrap{min-height:70px}.topbar .wrap>span:first-child .green{font-size:.85rem}.topbar .wrap{min-height:36px}.hero-slogan{font-size:1.3rem}}
+.hdr .logo img{height:52px}
+@media(max-width:900px){.hdr .logo img{height:42px}}
