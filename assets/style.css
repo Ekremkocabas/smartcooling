@@ -575,3 +575,10 @@ header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
 @media(max-width:900px){.logo img{height:40px}header .wrap,.nav .wrap,.hdr .wrap{min-height:70px}.topbar .wrap>span:first-child .green{font-size:.85rem}.topbar .wrap{min-height:36px}.hero-slogan{font-size:1.3rem}}
 .hdr .logo img{height:52px}
 @media(max-width:900px){.hdr .logo img{height:42px}}
+/* slogan 3D + schuin (Ekrem 23/12) */
+.hero-slogan{display:inline-block;transform:rotate(-3deg) skewX(-6deg);transform-origin:left center;margin-top:6px}
+.hero-slogan .sl-a{text-shadow:1px 1px 0 #8FD6F2,2px 2px 0 #6CC4EC,3px 3px 0 #46B4E8,5px 7px 12px rgba(10,22,34,.25)}
+.hero-slogan .sl-b{text-shadow:1px 1px 0 #0F6CA6,2px 2px 0 #0B5A8C,3px 3px 0 #0A4A74,5px 7px 12px rgba(10,22,34,.25)}
+@media(prefers-reduced-motion:no-preference){.hero-slogan .sl-a,.hero-slogan .sl-b{animation:none}.hero-slogan{animation:slIn2 .8s cubic-bezier(.2,.8,.2,1.25) both}}
+@keyframes slIn2{from{transform:translateX(-18px) rotate(-6deg) skewX(-10deg)}to{transform:rotate(-3deg) skewX(-6deg)}}
+@media(max-width:900px){.hero-slogan{transform-origin:center}}
