@@ -150,7 +150,7 @@ ul,ol{padding-left:1.25em}
 .mbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .mbar a{background:var(--white);color:var(--ink);padding:12px 6px;text-align:center;font-weight:700;font-size:.82rem;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none!important}
 .mbar a.p{background:var(--ice)}
-.mbar a.w{background:#25D366;color:#fff}
+.mbar a.w{background:#0B7A3B;color:#fff}
 @media(min-width:960px){.mbar{display:none}}
 body{padding-bottom:64px}
 @media(min-width:960px){body{padding-bottom:0}}
@@ -324,8 +324,8 @@ body{padding-bottom:64px}
 /* energielabel op foto */
 .mimg,.gimg{position:relative}
 .elabel{position:absolute;top:10px;left:10px;z-index:2;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 16px 0 9px;color:#fff;font:800 13px/1 var(--fh,system-ui),sans-serif;letter-spacing:.02em;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%);border-radius:3px 0 0 3px}
-.elabel small{font-size:10px;font-weight:600;opacity:.9}
-.elabel.e3{background:#00a651}.elabel.e2{background:#50b848}.elabel.e1{background:#bed630;color:#0A1622}
+.elabel small{font-size:10px;font-weight:700}
+.elabel.e3{background:#00a651;color:#0A1622}.elabel.e2{background:#50b848;color:#0A1622}.elabel.e1{background:#bed630;color:#0A1622}
 .gimg .elabel{top:14px;left:14px;height:30px;font-size:15px}
 
 /* realisaties */
@@ -901,3 +901,27 @@ header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
 .acheck:has(.ga){display:flex;flex-direction:column-reverse;align-items:flex-start;gap:12px;padding-bottom:20px}
 .acheck b.ga{display:inline-flex}
 @media(prefers-reduced-motion:reduce){.ga{transition:none}}
+
+/* Monoblock: lichte bovenkant zoals de startpagina */
+.mono-h .kicker{color:var(--link);font-weight:700;margin:0 0 10px}
+.mono-h .lead{max-width:52ch;color:var(--ink2)}
+.mono-h .hero-media{display:block}
+.mono-h .hmodels{grid-column:1/-1;margin:4px 0 0;display:grid;gap:12px}
+.mono-h .hm-t{color:var(--link);text-transform:none;letter-spacing:0;font-size:1rem;grid-column:1/-1}
+.mono-h .hm{border-color:var(--line);box-shadow:0 8px 22px rgba(10,22,34,.10);flex-direction:row;align-items:center;gap:14px;padding:8px 16px 8px 8px}
+.mono-h .hm-i,.mono-h .hm-i img{width:76px;height:76px}
+.mono-h .hm:after{display:block}
+@media(min-width:900px){.mono-h .hmodels{grid-template-columns:repeat(3,minmax(0,1fr))}.mono-h .wrap{row-gap:26px}}
+.mono-h .wrap{max-width:var(--maxw)!important}
+@media(max-width:400px){.mono-h .stl{padding:7px 13px;gap:9px;font-size:.86rem}.mono-h .stl .ml{height:14px!important}.mono-h .stl b{white-space:nowrap}}
+.ga{white-space:nowrap}
+@media(min-width:960px) and (max-width:1080px){.hdr .cta.ga{padding:12px 16px;font-size:.92rem}}
+
+/* Nazicht 25-12-2026: formulier op gsm, voorwaarden, werkgebied, productfoto's */
+.form .opts input{flex:none}
+@media(max-width:560px){.form .opts:has(label:nth-child(3)){grid-template-columns:1fr 1fr!important}}
+.sec.doc{padding-top:0}.doc h2{font-size:clamp(1.25rem,2.4vw,1.6rem)}
+@media(max-width:560px){.prose h1{font-size:clamp(1.7rem,7.6vw,2rem)}}
+.nb{white-space:nowrap}
+.map+h2,.citylist+h2{margin-top:44px}
+.product .img.light{background:#fff;border:1px solid var(--line)}
