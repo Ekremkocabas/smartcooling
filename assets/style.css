@@ -888,3 +888,16 @@ header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
 .mtile .ml-gree{height:26px;margin:auto 0}.mtile .ml-nuova,.mtile .ml-tosot{height:17px;margin:auto 0}
 .tp .mbrand .ml-gree{height:19px}.tp .mbrand .ml-nuova,.tp .mbrand .ml-tosot{height:14px}
 .stage .stl .ml-gree{height:20px}
+
+/* "Gratis advies": overal dezelfde 3D-knop, in het blauw van de knop rechtsboven */
+.ga,.btn.p.ga{--ga:5px;position:relative;justify-content:center;text-align:center;color:var(--ink)!important;background:linear-gradient(180deg,#7CD0F5 0,var(--ice) 46%,#35A3DA 100%);border-radius:999px;box-shadow:inset 0 2px 1px rgba(255,255,255,.65),inset 0 -2px 3px rgba(10,60,100,.18),0 var(--ga) 0 #14648F,0 calc(var(--ga) + 7px) 16px rgba(6,30,52,.38)!important;transition:transform .12s,box-shadow .12s,filter .15s}
+.btn.p.lg.ga{--ga:7px}
+.ga:hover,.btn.p.ga:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.ga:active,.btn.p.ga:active,a:active>.ga{transform:translateY(calc(var(--ga) - 1px));box-shadow:inset 0 2px 5px rgba(10,60,100,.35),0 1px 0 #14648F,0 3px 7px rgba(6,30,52,.4)!important}
+.mbar a.p.ga{margin:7px 8px 11px;padding:8px 6px;gap:2px}
+.acts:has(.ga){padding-bottom:9px}.pdp .btn.p.ga,.pinfo .btn.p.ga{margin-bottom:8px}
+.mbar:has(.ga){background:var(--white);gap:0}
+@media(max-width:380px){.mbar a.p.ga{margin:7px 5px 11px;padding:8px 2px;font-size:.78rem;white-space:nowrap}}
+.acheck:has(.ga){display:flex;flex-direction:column-reverse;align-items:flex-start;gap:12px;padding-bottom:20px}
+.acheck b.ga{display:inline-flex}
+@media(prefers-reduced-motion:reduce){.ga{transition:none}}

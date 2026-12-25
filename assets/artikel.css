@@ -187,20 +187,17 @@
 @media(prefers-reduced-motion:reduce){.rk-s,.rk-uit{animation:none}}
 @media(max-width:620px){.rk{padding:18px;border-radius:22px}.rk-midden{min-height:360px;align-items:start}.rk-s{grid-template-columns:minmax(0,1fr);gap:14px}.pa .rk-s>.ic{width:60px;height:60px;border-radius:17px}.pa .rk-s>.ic svg{width:38px;height:38px}.rk-o button{flex:1 1 auto;padding:14px 16px}.rk-o button[data-a="?"]{flex-basis:100%}.rk-o2{grid-template-columns:minmax(0,1fr)}.rk-ok{flex:1 1 100%}.rk-v input{max-width:none}}
 /* blikvanger Aircocheck en toestelslider bij de offerte */
-.acb{color:#0A1622;background:linear-gradient(100deg,#FFD34D,#FF9A3D);box-shadow:0 8px 20px rgba(255,140,40,.35)}
-.acb:hover{background:linear-gradient(100deg,#FFDF7A,#FFAA58)}
-.acb svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;animation:acDraai 7s linear infinite}
 .acx{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;margin:22px 0 0;padding:18px 20px;border-radius:24px;color:#0A1622!important;text-decoration:none!important;background:linear-gradient(115deg,#FFE066 0,#FFB03A 48%,#FF7A4D 100%);background-size:180% 100%;box-shadow:0 18px 44px rgba(255,140,40,.35);animation:acKleur 7s ease-in-out infinite alternate;transition:transform .25s}
 .acx:hover{transform:translateY(-3px) rotate(-.6deg)}
 .acx:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .acx:before{content:"";position:absolute;inset:0 auto 0 -40%;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:acGlans 4.5s ease-in-out infinite}
-.acf{width:178px;height:auto;fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.acf{width:158px;height:auto;fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .acf-unit{stroke:#0A1622;fill:#fff;animation:acTril 2.4s ease-in-out infinite}.acf-unit circle{fill:#16B364;stroke:none;animation:acLicht 1.2s steps(2,jump-none) infinite}
 .acf-zon{stroke:#D92D20;fill:#FFF3C9;transform-origin:38px 98px;animation:acKlop 1.8s ease-in-out infinite}
 .acf-ijs{stroke:#0B63C5;transform-origin:184px 98px;animation:acDraai 8s linear infinite}
 .acf-lucht path{stroke:#0B63C5;stroke-dasharray:14 11;animation:acBlaas .9s linear infinite,acWarm 5s ease-in-out infinite}
 .acf-lucht .l2{animation-duration:.75s,5s}
-.acx-k{font:800 clamp(2.3rem,3.7vw,3.3rem)/.98 var(--fd);letter-spacing:-.03em;color:#0B3FA0;transform-origin:left center;animation:acPols 1.8s ease-in-out infinite}
+.acx .acx-k{justify-self:center;font-size:1.4rem;padding:20px 26px;white-space:nowrap}
 .pa .ofst{position:relative;display:grid;aspect-ratio:4/3;margin-top:18px;border-radius:24px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.3)}
 .pa .ofst img:not(.ml){width:100%;height:100%;object-fit:cover}
 .pa .ofst img[src*=stylish]{object-position:18% 50%}
@@ -212,8 +209,8 @@
 @keyframes acKlop{50%{transform:scale(1.12) rotate(14deg)}}
 @keyframes acBlaas{to{stroke-dashoffset:-25}}
 @keyframes acWarm{0%,40%{stroke:#0B63C5}60%,90%{stroke:#D92D20}}
-@keyframes acPols{50%{transform:scale(1.06)}}
 @media(max-width:959px){.pa .offband .wrap{gap:14px}.pa .offl{display:contents}.pa .offl .offs,.pa .offl h2{margin:0}.pa .offl .acx{margin-top:4px}.pa .offband .ofst{order:3;margin-top:6px}}
-@media(max-width:480px){.acx{padding:16px;gap:6px 12px}.acf{width:124px}}
-@media(max-width:350px){.acx-k{font-size:2rem}}
-@media(prefers-reduced-motion:reduce){.acb svg,.acx,.acx:before,.acx-k,.acf *{animation:none!important}}
+@media(min-width:960px) and (max-width:1199px){.acf{width:118px}.acx .acx-k{font-size:1.2rem;padding:18px 22px}}
+@media(max-width:480px){.acx{padding:16px;gap:6px 10px}.acf{width:112px}.acx .acx-k{font-size:1.2rem;padding:18px 20px}}
+@media(max-width:350px){.acf{width:92px}.acx .acx-k{font-size:1.05rem;padding:16px 14px}}
+@media(prefers-reduced-motion:reduce){.acx,.acx:before,.acf *{animation:none!important}}
