@@ -978,3 +978,12 @@ header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
 .nb{white-space:nowrap}
 .map+h2,.citylist+h2{margin-top:44px}
 .product .img.light{background:#fff;border:1px solid var(--line)}
+
+/* Startpagina rustiger (28-12-2026): titel in één kleur, enkel de sterren geel, kleinere slogan */
+.hero:has(.hero-slogan) .h1-trap .haak{display:none}
+.hero:has(.hero-slogan) .h1-trap .k-ijs,.hero:has(.hero-slogan) .h1-trap .k-warm{color:var(--ink);background:none;padding-bottom:0}
+.hero:has(.hero-slogan) .h1-trap .h-ico{color:#9DB0BE;animation:none}
+.hero:has(.hero-slogan) .proof>span:nth-child(n+2){background:#fff;border-color:var(--line)}
+@media(min-width:901px){.hero-slogan{font-size:clamp(1.3rem,1.9vw,1.6rem)}}
+@media(max-width:900px){.hero-slogan{font-size:1.2rem}}
+@media(max-width:440px){.hero-slogan{font-size:1.02rem}}
