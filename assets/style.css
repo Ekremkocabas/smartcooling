@@ -889,18 +889,73 @@ header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
 .tp .mbrand .ml-gree{height:19px}.tp .mbrand .ml-nuova,.tp .mbrand .ml-tosot{height:14px}
 .stage .stl .ml-gree{height:20px}
 
-/* "Gratis advies": overal dezelfde 3D-knop, in het blauw van de knop rechtsboven */
-.ga,.btn.p.ga{--ga:5px;position:relative;justify-content:center;text-align:center;color:var(--ink)!important;background:linear-gradient(180deg,#7CD0F5 0,var(--ice) 46%,#35A3DA 100%);border-radius:999px;box-shadow:inset 0 2px 1px rgba(255,255,255,.65),inset 0 -2px 3px rgba(10,60,100,.18),0 var(--ga) 0 #14648F,0 calc(var(--ga) + 7px) 16px rgba(6,30,52,.38)!important;transition:transform .12s,box-shadow .12s,filter .15s}
-.btn.p.lg.ga{--ga:7px}
-.ga:hover,.btn.p.ga:hover{filter:brightness(1.06);transform:translateY(-1px)}
-.ga:active,.btn.p.ga:active,a:active>.ga{transform:translateY(calc(var(--ga) - 1px));box-shadow:inset 0 2px 5px rgba(10,60,100,.35),0 1px 0 #14648F,0 3px 7px rgba(6,30,52,.4)!important}
-.mbar a.p.ga{margin:7px 8px 11px;padding:8px 6px;gap:2px}
-.acts:has(.ga){padding-bottom:9px}.pdp .btn.p.ga,.pinfo .btn.p.ga{margin-bottom:8px}
-.mbar:has(.ga){background:var(--white);gap:0}
-@media(max-width:380px){.mbar a.p.ga{margin:7px 5px 11px;padding:8px 2px;font-size:.78rem;white-space:nowrap}}
-.acheck:has(.ga){display:flex;flex-direction:column-reverse;align-items:flex-start;gap:12px;padding-bottom:20px}
-.acheck b.ga{display:inline-flex}
-@media(prefers-reduced-motion:reduce){.ga{transition:none}}
+/* ===== KNOP: begin ("Gratis advies": overal dezelfde zwevende airco) =====
+   Alles schaalt mee met font-size. Maten: .adv (kop), .adv.lg (hero), .adv.bar (onderbalk gsm). */
+.adv{--o:#FF7A1A;--o2:#E85400;--b:#2C9FD8;--t:9s;
+  position:relative;display:inline-block;font:800 1rem/1 Archivo,system-ui,sans-serif;color:#0A1622;
+  text-decoration:none!important;white-space:nowrap;padding-bottom:.95em;-webkit-tap-highlight-color:transparent}
+.adv.lg{font-size:1.28rem}
+.adv-z{display:block;animation:advZweef 4.6s ease-in-out infinite}
+.adv-u{position:relative;z-index:1;display:block;padding:.2em .2em .62em;border-radius:.9em .9em 1.2em 1.2em;
+  background:linear-gradient(180deg,var(--o),var(--o2));
+  box-shadow:0 .5em 1.1em -.3em rgba(232,84,0,.5),0 .15em .35em rgba(10,22,34,.14);
+  transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+.adv-p{display:flex;align-items:center;justify-content:center;gap:.55em;background:#fff;
+  padding:.45em 1em .45em .5em;border-radius:.72em .72em .5em .5em}
+/* blaasmond met klep */
+.adv-k{position:absolute;left:14%;right:14%;bottom:.2em;height:.2em;border-radius:1em;background:#fff;
+  transform-origin:50% 0;animation:advKlep 4.6s ease-in-out infinite}
+/* icoon: zon wordt sneeuwvlok */
+.adv-i{position:relative;flex:none;width:1.75em;height:1.75em}
+.adv-i svg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;padding:.27em;box-sizing:border-box;
+  fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.adv-i .zon{background:var(--o2);animation:advZon var(--t) ease-in-out infinite}
+.adv-i .vlok{background:var(--b);opacity:0;animation:advVlok var(--t) ease-in-out infinite}
+/* luchtstroom */
+.adv-w{position:absolute;z-index:0;left:50%;width:7.2em;margin-left:-3.6em;bottom:-.1em;height:1.2em;
+  fill:none;stroke:var(--o);stroke-width:3;stroke-linecap:round;transform-origin:50% 0;transition:transform .25s;
+  animation:advKleur var(--t) ease-in-out infinite}
+.adv-w path{stroke-dasharray:15 9;animation:advBlaas 1.9s linear infinite}
+.adv-w path:nth-child(2){animation-delay:-.8s}.adv-w path:nth-child(3){animation-delay:-1.5s}
+.adv-w path:nth-child(4){animation-delay:-.35s}.adv-w path:nth-child(5){animation-delay:-1.15s}
+/* hover, focus, klik */
+@media(hover:hover){
+  .adv:hover .adv-u{transform:translateY(-.12em) rotate(-1.5deg) scale(1.05);box-shadow:0 .8em 1.5em -.3em rgba(232,84,0,.62),0 .15em .35em rgba(10,22,34,.14)}
+  .adv:hover .adv-w{transform:scale(1.12,1.5)}
+}
+.adv:focus-visible{outline:none}
+.adv:focus-visible .adv-u{outline:3px solid #0A1622;outline-offset:3px}
+.adv:active .adv-u{transform:scale(.96)}
+/* onderbalk gsm: icoon boven tekst, zoals Bellen en WhatsApp */
+.adv.bar{font-size:.78rem;padding-bottom:.7em}
+.adv.bar .adv-p{flex-direction:column;gap:.25em;padding:.3em .55em .35em}
+.adv.bar .adv-i{width:1.6em;height:1.6em}
+.adv.bar .adv-w{width:5.4em;margin-left:-2.7em;height:.9em;bottom:-.05em}
+@keyframes advZweef{0%,100%{transform:translateY(.1em) rotate(-.7deg)}50%{transform:translateY(-.2em) rotate(.7deg)}}
+@keyframes advKlep{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.5)}}
+@keyframes advZon{0%,42%{opacity:1;transform:rotate(0) scale(1)}50%,92%{opacity:0;transform:rotate(120deg) scale(.5)}100%{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes advVlok{0%,42%{opacity:0;transform:rotate(-120deg) scale(.5)}50%,92%{opacity:1;transform:rotate(0) scale(1)}100%{opacity:0;transform:rotate(-120deg) scale(.5)}}
+@keyframes advKleur{0%,42%,100%{stroke:var(--o)}50%,92%{stroke:var(--b)}}
+@keyframes advBlaas{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){
+  .adv-z,.adv-k,.adv-i svg,.adv-w,.adv-w path{animation:none}
+  .adv-w path{stroke-dasharray:none}.adv-u,.adv-w{transition:none}
+}
+/* ===== KNOP: einde ===== */
+/* inpassing op de site */
+.adv,.adv-p{color:#0A1622!important}
+.acts:has(.adv),.badge-row:has(.adv){align-items:center}
+.acts:has(.adv)>.btn,.badge-row:has(.adv)>.btn{margin-bottom:1.1em}
+.hdr .adv{flex:none}
+.mbar:has(.adv){background:var(--white);gap:0}
+.mbar a.adv{background:var(--white);display:block;padding:5px 4px .7em}
+.pinfo .acts>.adv{flex:1 1 100%;text-align:center}
+.acheck:has(.adv){display:flex;flex-direction:column-reverse;align-items:flex-start;gap:12px;padding-bottom:10px}
+.acheck b.adv{display:inline-block}.acheck .adv span{font-size:inherit;color:inherit}
+@media(hover:hover){a:hover>.adv .adv-u{transform:translateY(-.12em) rotate(-1.5deg) scale(1.05)}a:hover>.adv .adv-w{transform:scale(1.12,1.5)}}
+@media(max-width:959px){.hdr .adv{margin-left:auto;font-size:.92rem}}
+@media(min-width:960px) and (max-width:1080px){.hdr .adv{font-size:.88rem}}
+@media(max-width:360px){.adv.bar{font-size:.74rem}.hdr .adv{font-size:.86rem}}
 
 /* Monoblock: lichte bovenkant zoals de startpagina */
 .mono-h .kicker{color:var(--link);font-weight:700;margin:0 0 10px}
@@ -914,8 +969,6 @@ header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
 @media(min-width:900px){.mono-h .hmodels{grid-template-columns:repeat(3,minmax(0,1fr))}.mono-h .wrap{row-gap:26px}}
 .mono-h .wrap{max-width:var(--maxw)!important}
 @media(max-width:400px){.mono-h .stl{padding:7px 13px;gap:9px;font-size:.86rem}.mono-h .stl .ml{height:14px!important}.mono-h .stl b{white-space:nowrap}}
-.ga{white-space:nowrap}
-@media(min-width:960px) and (max-width:1080px){.hdr .cta.ga{padding:12px 16px;font-size:.92rem}}
 
 /* Nazicht 25-12-2026: formulier op gsm, voorwaarden, werkgebied, productfoto's */
 .form .opts input{flex:none}

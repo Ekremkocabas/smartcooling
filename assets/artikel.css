@@ -197,7 +197,7 @@
 .acf-ijs{stroke:#0B63C5;transform-origin:184px 98px;animation:acDraai 8s linear infinite}
 .acf-lucht path{stroke:#0B63C5;stroke-dasharray:14 11;animation:acBlaas .9s linear infinite,acWarm 5s ease-in-out infinite}
 .acf-lucht .l2{animation-duration:.75s,5s}
-.acx .acx-k{justify-self:center;font-size:1.4rem;padding:20px 26px;white-space:nowrap}
+.acx .acx-k{justify-self:center;font-size:1.5rem}
 .pa .ofst{position:relative;display:grid;aspect-ratio:4/3;margin-top:18px;border-radius:24px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.3)}
 .pa .ofst img:not(.ml){width:100%;height:100%;object-fit:cover}
 .pa .ofst img[src*=stylish]{object-position:18% 50%}
@@ -210,7 +210,7 @@
 @keyframes acBlaas{to{stroke-dashoffset:-25}}
 @keyframes acWarm{0%,40%{stroke:#0B63C5}60%,90%{stroke:#D92D20}}
 @media(max-width:959px){.pa .offband .wrap{gap:14px}.pa .offl{display:contents}.pa .offl .offs,.pa .offl h2{margin:0}.pa .offl .acx{margin-top:4px}.pa .offband .ofst{order:3;margin-top:6px}}
-@media(min-width:960px) and (max-width:1199px){.acf{width:118px}.acx .acx-k{font-size:1.2rem;padding:18px 22px}}
-@media(max-width:480px){.acx{padding:16px;gap:6px 10px}.acf{width:112px}.acx .acx-k{font-size:1.2rem;padding:18px 20px}}
-@media(max-width:350px){.acf{width:92px}.acx .acx-k{font-size:1.05rem;padding:16px 14px}}
+@media(min-width:960px) and (max-width:1199px){.acf{width:118px}.acx .acx-k{font-size:1.28rem}}
+@media(max-width:480px){.acx{padding:16px;gap:6px 10px}.acf{width:112px}.acx .acx-k{font-size:1.25rem}}
+@media(max-width:350px){.acf{width:92px}.acx .acx-k{font-size:1.1rem}}
 @media(prefers-reduced-motion:reduce){.acx,.acx:before,.acf *{animation:none!important}}
