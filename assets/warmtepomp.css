@@ -1,0 +1,77 @@
+/* Artikel "Is een airco een warmtepomp?" (naast artikel.css) */
+.pa.wpa .h1-trap>span:nth-child(2){padding-left:1.1em}
+.wpa .kort .k3{order:0}
+/* figuur winter / zomer */
+.wp{position:relative;border-radius:28px;padding:22px;color:#fff;background:linear-gradient(140deg,#1A86BF,#0F4A73 55%,#0c2c45);box-shadow:0 24px 54px rgba(13,60,96,.28)}
+.wp>input{position:absolute;opacity:0;width:1px;height:1px}
+.wp-knop{display:flex;gap:12px;margin-bottom:18px}
+.wp-knop label{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 24px 10px 18px;border-radius:16px;font:800 1.15rem/1 var(--fd);cursor:pointer;color:#fff;background:rgba(10,22,34,.3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);transition:transform .15s,background .15s}
+.wp-knop label:hover{transform:translateY(-2px);background:rgba(10,22,34,.45)}
+.wp-knop svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#wp-w:checked~.wp-knop .wk{color:#0A1622;background:#fff;box-shadow:0 6px 0 #9CCDE8,0 14px 24px rgba(0,0,0,.25)}
+#wp-z:checked~.wp-knop .zk{color:#0A1622;background:#FFD34D;box-shadow:0 6px 0 #D99A12,0 14px 24px rgba(0,0,0,.25)}
+#wp-w:focus-visible~.wp-knop .wk,#wp-z:focus-visible~.wp-knop .zk{outline:3px solid #FFD34D;outline-offset:4px}
+.wp-in{display:grid;gap:22px;align-items:center}
+@media(min-width:900px){.wp{padding:28px}.wp-in{grid-template-columns:1.25fr 1fr;gap:34px}}
+.wp-fig{display:block;width:100%;height:auto;border-radius:20px}
+#wp-w:checked~.wp-in .z,#wp-z:checked~.wp-in .w{display:none}
+.wp-uit h3{color:#fff;font-size:clamp(1.35rem,2.2vw,1.7rem);margin:0 0 14px;text-wrap:balance}
+.wp-uit ol{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:14px}
+.wp-uit li{counter-increment:s;position:relative;padding-left:52px;min-height:38px}
+.wp-uit li:before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#FFD34D;color:#0A1622;font:800 1.15rem/1 var(--fd)}
+.wp-fig .lucht{fill:#CFE6F5}.wp-fig .kamer{fill:#FFF1DF}
+.wp-fig .dak{fill:none;stroke:#B93A12;stroke-width:16;stroke-linejoin:round;stroke-linecap:round}
+.wp-fig .muur{fill:none;stroke:#0A1622;stroke-width:8}
+.wp-fig .sn{fill:#fff;animation:wpSn 4s linear infinite}
+.wp-fig .wit{fill:#fff}.wp-fig .gras{fill:#7CC48F}
+.wp-fig .zon{fill:#FFC928;stroke:#F08A1D;stroke-width:6;stroke-linecap:round}
+.wp-fig .zetel{fill:#2F7FB0;stroke:#0A1622;stroke-width:4}
+.wp-fig .buiten rect,.wp-fig .binnen rect{fill:#fff;stroke:#0A1622;stroke-width:5}
+.wp-fig .buiten circle{fill:#E3F3FC;stroke:#0A1622;stroke-width:4}
+.wp-fig .fan{fill:#1573A6;transform-origin:164px 306px;animation:acDraai 1.6s linear infinite}
+.wp-fig .rst,.wp-fig .pt,.wp-fig .binnen path{fill:none;stroke:#0A1622;stroke-width:4;stroke-linecap:round}
+.wp-fig .binnen circle{fill:#16B364}
+.wp-fig .leiding{fill:none;stroke:#0A1622;stroke-width:20;stroke-linejoin:round;stroke-linecap:round}
+.wp-fig .stroom,.wp-fig .pijl path{fill:none;stroke:#FF7A2E;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 16;animation:wpLoop 1s linear infinite}
+.wp-fig .pijl path{stroke:#E4521B}
+.wp-fig .pijl .kop{fill:#E4521B;stroke:none;animation:none}
+.wp-fig .grond{fill:#fff}#wp-z:checked~.wp-in .grond{fill:#7CC48F}
+.wp-fig .tx{font:700 24px var(--fs);fill:#0A1622}
+.wp-fig .gr{font:800 44px var(--fd);fill:#0A1622}
+#wp-z:checked~.wp-in .lucht{fill:#FFE9C2}#wp-z:checked~.wp-in .kamer{fill:#E3F3FC}
+#wp-z:checked~.wp-in .stroom,#wp-z:checked~.wp-in .in1 path{animation-direction:reverse}
+#wp-z:checked~.wp-in .in2 path{stroke:#1177C2}#wp-z:checked~.wp-in .in2 .kop{fill:#1177C2;stroke:none}
+@keyframes wpLoop{to{stroke-dashoffset:-30}}
+@keyframes wpSn{from{transform:translateY(-24px);opacity:0}20%,80%{opacity:1}to{transform:translateY(40px);opacity:0}}
+/* hoe koud mag het zijn */
+.kou{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.kou a{display:flex;align-items:center;gap:8px 12px;height:100%;padding:18px 20px;border-radius:20px;color:#fff;text-decoration:none;background:var(--kl);box-shadow:0 12px 28px rgba(13,60,96,.2);transition:transform .2s}
+.kou a:hover{transform:translateY(-4px)}
+.kou a:focus-visible{outline:3px solid #DB6414;outline-offset:3px}
+.kou b{font:800 2rem/1 var(--fd);white-space:nowrap}
+.kou .md{margin-left:auto;text-align:right;line-height:1.35}
+.kou strong{font-family:var(--fd)}
+.kou .k1{--kl:#1573A6}.kou .k2{--kl:#1A63A8}.kou .k3{--kl:#234F9E}.kou .k4{--kl:#3B3F94}.kou .k5{--kl:#4A2F86}
+@media(min-width:900px){.kou{grid-template-columns:repeat(5,1fr);align-items:end}.kou a{flex-direction:column;align-items:flex-start}.kou .md{margin:6px 0 0;text-align:left}.kou .k2 a{padding-bottom:34px}.kou .k3 a{padding-bottom:50px}.kou .k4 a{padding-bottom:66px}.kou .k5 a{padding-bottom:82px}}
+/* verbruik */
+.verb{display:grid;gap:16px}.verb .kaart>h3{margin-bottom:18px}
+@media(min-width:900px){.verb{grid-template-columns:1.35fr 1fr}}
+.balk{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.balk li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline}
+.balk span{font-weight:600}.balk b{font:800 1.3rem/1 var(--fd);color:var(--kl)}
+.balk i{grid-column:1/-1;grid-row:2;height:26px;width:var(--w);border-radius:9px;background:var(--kl)}
+.balk .b1{--kl:#B93A12}.balk .b2{--kl:#0B7F87}.balk .b3{--kl:#148A55}
+.gas .kop{display:flex;align-items:center;gap:14px;margin-bottom:12px}.gas .kop h3{margin:0}
+.som{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:700 1.05rem/1.2 var(--fd)}
+.som span{padding:12px 14px;border-radius:12px;background:var(--frost)}
+/* vergelijking en keuze */
+.vgl th[scope=row]{white-space:normal}
+.vgl td:nth-child(2){background:#F1FAF5}
+.wpa .tk{font-size:1.4rem;margin:26px 0 12px}
+.keus{margin-top:0}
+.keus h4{font:800 1.15rem/1.25 var(--fd);margin:14px 0 8px}
+.meerp{margin:16px 0 0;font-weight:700}.meerp a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:900px){.pa.wpa .h1-trap>span:nth-child(2){padding-left:0}}
+@media(max-width:899px){.vgl td:nth-child(2){background:none}}
+@media(max-width:560px){.wp{padding:14px;border-radius:22px}.wp-knop label{flex:1;justify-content:center;padding:10px 12px}.wp-uit{padding:0 4px 6px}.kou b{font-size:1.7rem}}
+@media(prefers-reduced-motion:reduce){.wp-fig *{animation:none!important}}
