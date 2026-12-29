@@ -1,0 +1,59 @@
+/* Pagina airco-onderhoud (naast artikel.css) */
+.ond .h1-trap>span:nth-child(2){padding-left:.9em}
+.ond .start{display:flex;gap:16px;align-items:center;margin:0 0 22px;padding:16px 20px;border-radius:18px;background:#FFF6EE;border:2px solid #DB6414}
+.ond .start p{margin:0}
+.ond .start .ic{flex:none;width:52px;height:52px;border-radius:14px}
+.ond .kort .k3{order:0}
+.ond .kort .wie{display:block;font-weight:700;font-size:.92rem;margin:12px 0 0;color:color-mix(in srgb,var(--kl) 72%,#0A1622)}
+/* keuze: hoe vaak groot onderhoud */
+.gv{position:relative;border-radius:28px;padding:24px;color:#fff;background:linear-gradient(140deg,#1A86BF,#0F4A73 55%,#0c2c45);box-shadow:0 24px 54px rgba(13,60,96,.28)}
+.gv>input{position:absolute;opacity:0;width:1px;height:1px}
+.gv h2{color:#fff;margin:0 0 6px}
+.gv>p{margin:0 0 18px;max-width:64ch}
+.gv-k{display:grid;gap:12px}
+.gv-k label{display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 18px;border-radius:16px;font:800 1.08rem/1.2 var(--fd);cursor:pointer;background:rgba(10,22,34,.3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);transition:transform .15s,background .15s}
+.gv-k label:hover{transform:translateY(-2px);background:rgba(10,22,34,.45)}
+.gv-k svg{flex:none;width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#gv1:checked~.gv-k [for=gv1],#gv2:checked~.gv-k [for=gv2],#gv3:checked~.gv-k [for=gv3]{color:#0A1622;background:#FFD34D;box-shadow:0 6px 0 #D99A12,0 14px 24px rgba(0,0,0,.25)}
+#gv1:focus-visible~.gv-k [for=gv1],#gv2:focus-visible~.gv-k [for=gv2],#gv3:focus-visible~.gv-k [for=gv3]{outline:3px solid #fff;outline-offset:4px}
+.gv-u{margin-top:22px;min-height:62px}
+.gv-u>div{display:none;gap:20px;align-items:center}
+#gv1:checked~.gv-u .u1,#gv2:checked~.gv-u .u2,#gv3:checked~.gv-u .u3{display:flex;animation:gvIn .35s ease-out}
+.gv-u b.n{flex:none;font:800 clamp(2.3rem,6vw,3.6rem)/1 var(--fd);letter-spacing:-.02em;color:#FFD34D;white-space:nowrap}
+.gv-u p{margin:0;max-width:58ch}
+@keyframes gvIn{from{opacity:0;transform:translateY(10px)}}
+@media(min-width:900px){.gv{padding:32px}.gv-k{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.gv-u>div{flex-direction:column;align-items:flex-start;gap:8px}.gv-u{min-height:150px}}
+/* wat doen wij */
+.doe{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.doe li{display:flex;gap:14px;align-items:flex-start}
+.doe p{margin:0}.doe .ic{flex:none;width:52px;height:52px;border-radius:14px}
+@media(min-width:700px){.doe{grid-template-columns:1fr 1fr;gap:20px 28px}}
+@media(min-width:1000px){.doe{grid-template-columns:repeat(3,1fr)}}
+/* extra kosten */
+.xkost{display:grid;gap:16px}
+.xkost .kaart{border-width:2px}
+.xkost .aa{border-color:#B93A12}.xkost .oo{border-color:#148A55}
+.xkost .kop{display:flex;align-items:center;gap:14px;margin-bottom:12px}.xkost .kop h3{margin:0}
+.xkost .kop .ic{flex:none}
+@media(min-width:900px){.xkost{grid-template-columns:1fr 1fr}}
+.vraag{counter-reset:q;list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.vraag li{counter-increment:q;position:relative;padding:3px 0 0 48px;min-height:36px}
+.vraag li:before{content:counter(q);position:absolute;left:0;top:0;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#FFD34D;color:#0A1622;font:800 1.05rem/1 var(--fd)}
+@media(min-width:900px){.vraag{grid-template-columns:1fr 1fr;gap:14px 32px}}
+/* merken */
+.mk{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+@media(min-width:700px){.mk{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.mk{grid-template-columns:repeat(3,1fr)}}
+.mk li{display:flex;flex-direction:column}
+.mk .lg{display:flex;align-items:center;height:40px;margin-bottom:14px}
+.mk .lg img{width:auto;height:26px;max-width:190px;object-fit:contain}.mk .lg img[src*="/lg."]{height:38px}.mk .lg img[src*=electric]{height:36px}
+.mk .fr{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-weight:600}
+.mk .fr b{font:800 1.3rem/1.1 var(--fd);color:#14709F}
+.mk p{margin:0 0 12px}
+.mk a{margin-top:auto;font-size:.92rem;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+@media(max-width:560px){.ond .start{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.gv-u>div{animation:none!important}}
+.ond .sec.dark{background:var(--ink);padding:48px 0;margin:24px 0}
+.ond .sec.alt{background:none}
+.let li:before{background:#FFE3D1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B93A12' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 6.5v7M12 17.5v.1'/%3E%3C/svg%3E")!important}
