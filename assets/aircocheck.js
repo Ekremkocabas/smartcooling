@@ -1,4 +1,4 @@
-/* Smart Cooling Aircocheck v12 — monoblock: toestelprijzen incl. 6 % btw en plaatsing (extra's excl. btw); v11 — kraskaart (?kras=token): direct airco met buitenunit + banner; v10: wensen max. 3 + prioriteit + verwarming; split: geen merken/prijzen naar de klant; monoblock: richtprijs excl. btw */
+/* Smart Cooling Aircocheck v13 — Gratis advies start altijd bij de systeemvraag, ook na een begonnen monoblock-aanvraag; v12 — monoblock: toestelprijzen incl. 6 % btw en plaatsing (extra's excl. btw); v11 — kraskaart (?kras=token): direct airco met buitenunit + banner; v10: wensen max. 3 + prioriteit + verwarming; split: geen merken/prijzen naar de klant; monoblock: richtprijs excl. btw */
 (function () {
   "use strict";
   var KEY = "sc_aircocheck_v2";
@@ -52,13 +52,19 @@
     c: { voornaam: "", naam: "", gsm: "", email: "", straat: "", postcode: "", gemeente: "" },
     sent: false, t0: T0
   };
+  function blankState() { return { step: 1, systeem: "", locatie: "", bedrijf: { type: "", m2: "", pers: "", app: "" }, n: "", rooms: [], buiten: "", wensen: [], prio: "", verw: "", dagdeel: "", mono: blankMono(), c: { voornaam: "", naam: "", gsm: "", email: "", straat: "", postcode: "", gemeente: "" }, sent: false, t0: T0 }; }
+  function isReturn() { try { return performance.getEntriesByType("navigation")[0].type !== "navigate"; } catch (e) { return false; } }
   var restored = false;
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) { var o = JSON.parse(raw); if (o && !o.sent && o.step > 1 && o.mono) { S = o; restored = true; } }
   } catch (e) {}
+  // Een bewaarde monoblock-aanvraag mag een gewone klik op "Gratis advies" niet naar de monoblock-vragen sturen:
+  // begin bij de systeemvraag en bied "verder waar u was" aan. Bij herladen of terugkeren blijft de stap behouden.
+  var PREV = null;
+  if (restored && S.systeem === MONO && DIRECT_MONO !== !!S.direct) { S.step = Math.max(1, S.step + (S.direct ? 1 : -1)); S.direct = DIRECT_MONO; }   // zelfde vraag, andere telling (met of zonder systeemvraag)
+  if (restored && S.systeem === MONO && !DIRECT_MONO && !isReturn()) { PREV = S; S = blankState(); restored = false; }
   if (DIRECT_MONO && !(restored && S.systeem === MONO)) { S = { step: 1, systeem: MONO, locatie: "", bedrijf: { type: "", m2: "", pers: "", app: "" }, n: "", rooms: [], buiten: "", wensen: [], prio: "", verw: "", dagdeel: "", mono: blankMono(), c: { voornaam: "", naam: "", gsm: "", email: "", straat: "", postcode: "", gemeente: "" }, sent: false, t0: T0, direct: true }; restored = false; }
-  else if (DIRECT_MONO) S.direct = true;
   if (KRAS && !DIRECT_MONO && !(restored && S.kras)) { S = { step: 1, systeem: SPLIT, locatie: "", bedrijf: { type: "", m2: "", pers: "", app: "" }, n: "", rooms: [], buiten: "", wensen: [], prio: "", verw: "", dagdeel: "", mono: blankMono(), c: { voornaam: "", naam: "", gsm: "", email: "", straat: "", postcode: "", gemeente: "" }, sent: false, t0: T0, kras: true }; restored = false; }
   if (KRAS && !DIRECT_MONO) { S.kras = true; S.systeem = SPLIT; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -346,6 +352,7 @@
     var nextTxt = k === "contact" ? (isMono() ? "Verstuur en ontvang offerte" : "Verstuur en bekijk resultaat") : k === "m4" ? "Bereken richtprijs" : "Volgende";
     var hideNext = (k === "m2" || k === "m3") && !active().length && excluded().length > 0;
     root.innerHTML =
+      (PREV && k === "sys" ? '<p class="acresume">U was al begonnen met een monoblock. <button type="button" data-resume="1">Verder waar u was</button></p>' : "") +
       (restored && !last ? '<p class="acresume">Welkom terug, u gaat verder waar u was. <button type="button" data-reset="1">Opnieuw beginnen</button></p>' : "") +
       (S.kras && KRAS && !last ? '<div class="ackras"><b>🎟 Uw € ' + KRAS.a + ' extra korting ligt klaar.</b> Nog even uw Aircocheck invullen, dan is ze vastgelegd.<small>Enkel airco met buitenunit · volledig bij offerte boven € 2.000, anders deels korting + rest als onderhoudstegoed · <a href="/kras/#voorwaarden" target="_blank" rel="noopener">voorwaarden</a></small></div>' : "") +
       '<div class="acprog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
@@ -454,7 +461,8 @@
   root.addEventListener("click", function (ev) {
     var t = ev.target.closest("button"); if (!t || !root.contains(t) || t.disabled) return;
     if (t.dataset.reset) { clearSave(); location.reload(); return; }
-    if (t.dataset.split) { S.systeem = SPLIT; S.mono = blankMono(); S.step = 2; save(); render(); track(S.step); window.scrollTo(0, root.offsetTop - 90); return; }
+    if (t.dataset.resume && PREV) { S = PREV; PREV = null; save(); render(); track(S.step); window.scrollTo(0, root.offsetTop - 90); return; }
+    if (t.dataset.split) { S.systeem = SPLIT; S.direct = false; S.mono = blankMono(); S.step = 2; save(); render(); track(S.step); window.scrollTo(0, root.offsetTop - 90); return; }
     if (t.dataset.k) { setVal(t.dataset.k, t.dataset.v); save(); render(); return; }
     if (t.dataset.add) { if (S.rooms.length < 8) S.rooms.push(blankRoom()); save(); render(); return; }
     if (t.dataset.del) { S.rooms.splice(+t.dataset.del, 1); save(); render(); return; }
