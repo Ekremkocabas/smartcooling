@@ -48,8 +48,7 @@
 .mk li{display:flex;flex-direction:column}
 .mk .lg{display:flex;align-items:center;height:40px;margin-bottom:14px}
 .mk .lg img{width:auto;height:26px;max-width:190px;object-fit:contain}.mk .lg img[src*="/lg."]{height:38px}.mk .lg img[src*=electric]{height:36px}
-.mk .fr{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-weight:600}
-.mk .fr b{font:800 1.3rem/1.1 var(--fd);color:#14709F}
+.mk .fr{margin:0 0 8px;font:800 1.2rem/1.2 var(--fd);color:#14709F}
 .mk p{margin:0 0 12px}
 .mk a{margin-top:auto;font-size:.92rem;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 @media(max-width:560px){.ond .start{align-items:flex-start}}
@@ -58,3 +57,4 @@
 .ond .sec.alt{background:none}
 .let li:before{background:#FFE3D1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B93A12' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 6.5v7M12 17.5v.1'/%3E%3C/svg%3E")!important}
 .ond .hero-media img[src*="pelt-me-buiten"]{object-position:50% 100%}
+@media(max-width:560px){.ond .weet{flex-direction:column;align-items:flex-start;gap:12px}}
