@@ -1,7 +1,7 @@
 // netlify/functions/garantie.js  (v1)
 // Garantieaanvraag van /garantie/: controleert de inzending en mailt ze via Brevo naar het kantoor,
 // met alle bestanden als echte bijlagen en reply-to = e-mail van de klant.
-// Bewust GEEN Odoo-lead en geen koppeling met andere systemen.
+// Bewust GEEN lead en geen koppeling met andere systemen.
 // Env (dezelfde als de lead-mail in lib/lead.js): BREVO_API_KEY (verplicht), LEAD_MAIL_TO en LEAD_MAIL_FROM
 // (beide default info@smartcooling.be).
 // De pagina stuurt JSON: { velden…, bestanden: [{ rol, naam, data (base64) }] }. Foto's zijn in de browser al
