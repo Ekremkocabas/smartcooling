@@ -1,26 +1,28 @@
-// netlify/functions/meta-leads-sync.js  (v2, 3/11/2026: NL-veldnamen, naam-fix + herstel bestaande leads)
+// netlify/functions/meta-leads-sync.js  (v5, 29/12/2026: rechtstreeks naar AircoFlowPro, zonder Odoo)
 // v3.2 (25/11/2026): gemeente nooit meer uit de vraag "wanneer plaatsen" (gaf "zo_snel_mogelijk" als stad);
-//   formulieren zonder veld Plaats krijgen de gemeente via de postcode; foute leads worden automatisch hersteld.
-// Scheduled function (elke 10 min): haalt nieuwe leads op uit Meta-leadformulieren en verwerkt ze
-// precies zoals een website-aanvraag: lead in Odoo + lead-mail via Brevo (lib/lead.js).
+//   formulieren zonder veld Plaats krijgen de gemeente via de postcode.
+// Scheduled function (elke 10 min, max. 30 s): haalt nieuwe leads op uit Meta-leadformulieren en verwerkt ze
+// precies zoals een website-aanvraag: kaart in AircoFlowPro, lead-mail naar kantoor, adviesrapport naar de klant (lib/lead.js).
 // Enkel de formulieren in META_FORM_IDS worden gesynchroniseerd (andere Meta-leads blijven zoals ze zijn).
 //
 // Netlify environment variables (in de Netlify-UI, NOOIT in dit bestand):
-//   META_ACCESS_TOKEN  systeemgebruiker-token (Odoo Integratie, Smart Cooling), recht: leads_retrieval
+//   META_ACCESS_TOKEN  systeemgebruiker-token (Smart Cooling), recht: leads_retrieval
 //   META_PAGE_ID       942119625645272 (pagina Smart Cooling)
 //   META_FORM_IDS      komma-gescheiden lijst van leadformulier-ID's, bv. "1234567890"
-//   + de bestaande ODOO_* en BREVO_* variabelen.
-// Dubbels: elke lead krijgt "Meta lead-ID: <id>" in de beschrijving; staat die al in Odoo, dan wordt hij overgeslagen.
+//   + AFP_LEADS_URL, AFP_LEADS_KEY (lib/afp.js) en BREVO_API_KEY (lib/lead.js).
+//
+// Dubbels: Netlify Blobs "afp-leads" onthoudt per Meta-lead "meta-<id>" (klaar) of "mail-<id>" (mails weg, AircoFlowPro nog niet gelukt:
+//   de volgende runs proberen enkel die stap opnieuw). Het teken wordt gezet VOOR de mails vertrekken, dus een klant krijgt nooit twee keer dezelfde mail.
+//   Is de opslag er niet, dan beslist AircoFlowPro: enkel een lead die daar echt nieuw is, krijgt mails.
+//   "bestond" van AircoFlowPro zegt niets over de mails: de Facebook-knop in de app kan dezelfde lead (zelfde id) al gebracht hebben.
 
-const { processLead } = require("./lib/lead.js");
-// v4 (27/11/2026): testweek AircoFlowPro — na de volledige Odoo-ronde gaan dezelfde leads ook naar de AFP-webhook (lib/afp.js,
-//   env AFP_LEADS_URL + AFP_LEADS_KEY; ontbreken ze, dan verandert er niets). Odoo en de lead-mail blijven exact zoals ze waren.
-//   Netlify Blobs "afp-leads" onthoudt welke Meta-leads al in AFP staan (lukt AFP niet, dan volgende run opnieuw).
-let afp = null;
-try { afp = require("./lib/afp.js"); } catch (e) { console.error("afp module niet geladen (Odoo werkt gewoon): " + e.message); }
-function afpStore(event) { try { const { getStore, connectLambda } = require("@netlify/blobs"); if (event) connectLambda(event); return getStore("afp-leads"); } catch (e) { console.warn("afp-opslag niet beschikbaar:", e.message); return null; } }
+const { maakLead, verstuurMails } = require("./lib/lead.js");
+const afp = require("./lib/afp.js");
+const geheugen = require("./lib/geheugen.js");
 const GRAPH = "https://graph.facebook.com/v21.0";
-const LOOKBACK_H = 48; // elke run kijkt 48 u terug; dubbels worden via Odoo herkend
+const LOOKBACK_H = 48; // elke run kijkt 48 u terug
+const MAX_PER_RUN = 10; // de webhook van AircoFlowPro laat 12 aanvragen per minuut toe
+const START_DAGEN = 90; // zo ver gaat Meta terug: eenmalig, voor "opnieuw ingevuld" (lib/geheugen.js)
 
 async function graph(path, token) {
   const sep = path.includes("?") ? "&" : "?";
@@ -29,29 +31,6 @@ async function graph(path, token) {
   if (j.error) throw new Error("Meta: " + (j.error.message || JSON.stringify(j.error)));
   return j;
 }
-
-async function odoo() {
-  const URL = process.env.ODOO_URL, DB = process.env.ODOO_DB, LOGIN = process.env.ODOO_LOGIN, KEY = process.env.ODOO_API_KEY;
-  const rpc = async (service, method, args) => {
-    const res = await fetch(`${URL}/jsonrpc`, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", method: "call", params: { service, method, args } }) });
-    const j = await res.json();
-    if (j.error) throw new Error((j.error.data && j.error.data.message) || j.error.message);
-    return j.result;
-  };
-  const uid = await rpc("common", "authenticate", [DB, LOGIN, KEY, {}]);
-  return (model, method, args, kw) => rpc("object", "execute_kw", [DB, uid, KEY, model, method, args, kw || {}]);
-}
-async function odooHasLead(call, metaId) {
-  const n = await call("crm.lead", "search_count", [[["description", "ilike", "Meta lead-ID: " + metaId], ["active", "in", [true, false]]]]);
-  return n > 0;
-}
-
-// AFP: de beschrijving zoals ze NU in Odoo staat (enkel lezen), voor een lead die al in Odoo zat en nog niet in AFP
-const odooBeschrijving = (call) => async (k) => {
-  const r = await call("crm.lead", "search_read", [[["description", "ilike", "Meta lead-ID: " + k.lead.id], ["active", "in", [true, false]]]], { fields: ["description"], limit: 1 });
-  return (r && r[0] && r[0].description) || "";
-};
 
 // Meta field_data [{name, values:[...]}] -> plat object
 function fields(lead) {
@@ -159,55 +138,10 @@ function toPayload(lead, formName) {
   };
 }
 
-// Herstel van leads die vóór v2 met een verkeerde naam (bv. straatnaam) in Odoo kwamen.
-const esc = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const MARKER = "Samenvatting formulier";
-function samenvatting(d) {
-  const r = (k, v) => v ? `<tr><td style="padding:3px 14px 3px 0;color:#5b6b7a;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:3px 0;vertical-align:top"><b>${esc(v).replace(/\n/g, "<br>")}</b></td></tr>` : "";
-  const rows = r("Aantal", d.aantal) + r("Grootte per ruimte", d.ruimtes_m2) + r("Gewenste plaatsing", d.plaatsingsdatum) + r("Gewenst belmoment", d.belmoment);
-  return rows ? `<h4 style="margin:0 0 4px;color:#0A1622">${MARKER}</h4><table style="border-collapse:collapse;font-size:14px">${rows}</table><hr>` : "";
-}
-
-async function repairLead(call, metaId, p) {
-  const ids = await call("crm.lead", "search", [[["description", "ilike", "Meta lead-ID: " + metaId], ["active", "in", [true, false]]]], { limit: 1 });
-  if (!ids.length) return false;
-  const [cur] = await call("crm.lead", "read", [ids], { fields: ["name", "contact_name", "description"] });
-  // v3: oudere leads krijgen bovenaan een leesbare samenvatting (bestaande notities blijven staan)
-  let desc = (cur && cur.description) || "";
-  if (!desc.includes(MARKER) && !desc.includes("Grootte per ruimte")) {
-    const blok = samenvatting(p.data);
-    if (blok) { desc = blok + desc; await call("crm.lead", "write", [ids, { description: desc }]); console.log("samenvatting toegevoegd:", ids[0]); }
-  }
-  if (cur && cur.name === p.data.lead_titel) return false;
-  const vals = { name: p.data.lead_titel, contact_name: p.data.naam_vol || false };
-  // v3.2: foute gemeente (bv. "zo_snel_mogelijk") ook in de notitie (Adres-regel) vervangen
-  const oud = ((cur && cur.name) || "").match(/\(([^()]*)\)\s*$/);
-  if (oud && p.data.gemeente && oud[1] !== p.data.gemeente && desc.includes(", " + oud[1])) vals.description = desc.split(", " + oud[1]).join(", " + p.data.gemeente);
-  if (p.data.email) vals.email_from = p.data.email;
-  if (p.data.telefoon) vals.phone = p.data.telefoon;
-  if (p.data.straat) vals.street = p.data.straat;
-  if (p.data.postcode) vals.zip = p.data.postcode;
-  if (p.data.gemeente) vals.city = p.data.gemeente;
-  await call("crm.lead", "write", [ids, vals]);
-  console.log("lead hersteld:", ids[0]);
-  return true;
-}
-
-exports.handler = async (event) => {
-  const start = Date.now();
-  const kandidaten = []; // voor AFP, pas na de Odoo-ronde
-  const token = process.env.META_ACCESS_TOKEN, pageId = process.env.META_PAGE_ID;
-  const formIds = (process.env.META_FORM_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (!token || !pageId || !formIds.length) { console.log("meta-leads-sync: env vars ontbreken, niets gedaan"); return { statusCode: 200 }; }
-  let pageToken = token;
-  try { pageToken = (await graph(`${pageId}?fields=access_token`, token)).access_token || token; }
-  catch (e) { console.warn("page token niet opgehaald, systeemtoken gebruikt:", e.message); }
-  // v3: tot 13/11/2026 eenmalig terugkijken tot de campagnestart (2/11) om oudere leads een samenvatting te geven
-  const since = Date.now() < Date.parse("2026-11-13T00:00:00Z")
-    ? Math.floor(Date.parse("2026-11-01T00:00:00Z") / 1000)
-    : Math.floor(Date.now() / 1000) - LOOKBACK_H * 3600;
-  let nieuw = 0, overgeslagen = 0, test = 0;
-  const call = await odoo();
+// Alle leads van de formulieren sinds een tijdstip: [{lead, formName, formId, payload}], zonder de testleads van Meta
+// ("<test lead: dummy data ...>", test@meta.com): die gaan nooit naar AircoFlowPro of naar een mailbox.
+async function haalLeads(formIds, pageToken, since) {
+  const uit = []; let test = 0;
   for (const formId of formIds) {
     let form = { name: formId };
     try { form = await graph(`${formId}?fields=name`, pageToken); } catch (e) { console.warn("formnaam:", e.message); }
@@ -217,32 +151,63 @@ exports.handler = async (event) => {
       const page = url.startsWith("http") ? await (await fetch(url)).json() : await graph(url, pageToken);
       if (page.error) throw new Error("Meta: " + page.error.message);
       for (const lead of page.data || []) {
-        // Meta-testleads (Lead Ads Testing Tool: "<test lead: dummy data ...>", test@meta.com) nooit naar Odoo/mail
         if ((lead.field_data || []).some((f) => (f.values || []).some((v) => /<test lead:|^test@meta\.com$/i.test(v)))) { test++; continue; }
-        try {
-          const payload = toPayload(lead, form.name || formId);
-          const kandidaat = { lead, formName: form.name || formId, formId, payload, nieuwInOdoo: false };
-          kandidaten.push(kandidaat);
-          if (await odooHasLead(call, lead.id)) { await repairLead(call, lead.id, payload).catch((e) => console.warn("herstel mislukt:", e.message)); overgeslagen++; continue; }
-          kandidaat.nieuwInOdoo = true;
-          const out = await processLead(payload, { attempts: 1, odooTimeout: 12000, afp: false });
-          // titel in Odoo: "Meta Mitsubishi MSZ-HR - naam" i.p.v. "Website aanvraag - naam"
-          kandidaat.beschrijving = (out && out.beschrijving) || "";
-          const leadId = out && out.odoo && out.odoo.leadId;
-          if (leadId) await call("crm.lead", "write", [[leadId], { name: payload.data.lead_titel }]).catch((e) => console.warn("titel niet aangepast:", e.message));
-          nieuw++;
-        } catch (e) { console.error("lead " + lead.id + " mislukt:", e.message); }
+        try { uit.push({ lead, formName: form.name || formId, formId, payload: toPayload(lead, form.name || formId) }); }
+        catch (e) { console.error("lead " + lead.id + " niet leesbaar:", e.message); }
       }
       url = (page.paging && page.paging.next) || null;
     }
   }
-  console.log(`meta-leads-sync klaar: ${nieuw} nieuw, ${overgeslagen} al in Odoo, ${test} Meta-testlead(s) genegeerd`);
-  // AFP: na Odoo, binnen de tijd van de geplande functie (30 s), nooit een fout naar buiten
-  let afpRes = null;
-  if (afp && afp.ingesteld() && kandidaten.length) {
-    try { afpRes = await afp.stuurMetaLeads(kandidaten, { store: afpStore(event), beschrijving: odooBeschrijving(call), deadline: start + Number(process.env.AFP_BUDGET_MS || 25000) }); }
-    catch (e) { console.error("AFP fout (Odoo niet geraakt):", e.message); }
+  return { leads: uit, test };
+}
+
+// Eén lead: AircoFlowPro → onthouden → mails. Geeft "nieuw", "later" (volgende run opnieuw) of "fout" (mails weg, AircoFlowPro volgende run).
+async function verwerk(k, stand) {
+  const id = k.lead.id, enkelAfp = Boolean(stand.gekend && stand.gekend.has("mail-" + id));
+  const ctx = await maakLead(k.payload);
+  ctx.op = k.lead.created_time;
+  ctx.afp = stand.afpWeg ? { ok: false, fout: stand.afpWeg } : await afp.stuurMetaLead(k, ctx.beschrijving, { attempts: 2, timeoutMs: 4000, waitMs: [500], deadline: stand.deadline, stopBij429: true });
+  if (ctx.afp.rem) { stand.stop = true; return "later"; } // te veel aanvragen in korte tijd: alles van deze lead de volgende run
+  if (!ctx.afp.ok && !(ctx.afp.status >= 400 && ctx.afp.status < 500)) stand.afpWeg = ctx.afp.fout || ctx.afp.overgeslagen || "onbereikbaar"; // de volgende leads van deze run niet laten wachten
+  const klaar = ctx.afp.ok || ctx.afp.status === 422; // 422 = AircoFlowPro weigert deze lead zelf (bv. geen telefoon en geen e-mail): opnieuw proberen helpt niet
+  let onthouden = false;
+  if (stand.gekend) {
+    try { await geheugen.binnen(stand.store.set((klaar ? "meta-" : "mail-") + id, JSON.stringify({ at: new Date().toISOString(), kaart_id: ctx.afp.kaart_id || null })), 3000); onthouden = true; }
+    catch (e) { console.warn("lead " + id + " niet onthouden:", e.message); }
   }
-  return { statusCode: 200, body: JSON.stringify({ nieuw, overgeslagen, ...(afpRes ? { afp: afpRes } : {}) }) };
+  if (!enkelAfp && (onthouden || ctx.afp.nieuw)) { ctx.opnieuwProberen = !klaar; await verstuurMails(ctx, { geheugen: stand.geheugen, afstandMs: 4000 }); }
+  return ctx.afp.ok ? "nieuw" : "fout";
+}
+
+exports.handler = async (event) => {
+  const start = Date.now(), over = () => start + Number(process.env.AFP_BUDGET_MS || 25000) - Date.now();
+  const token = process.env.META_ACCESS_TOKEN, pageId = process.env.META_PAGE_ID;
+  const formIds = (process.env.META_FORM_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!token || !pageId || !formIds.length) { console.log("meta-leads-sync: env vars ontbreken, niets gedaan"); return { statusCode: 200 }; }
+  let pageToken = token;
+  try { pageToken = (await graph(`${pageId}?fields=access_token`, token)).access_token || token; }
+  catch (e) { console.warn("page token niet opgehaald, systeemtoken gebruikt:", e.message); }
+  const { leads, test } = await haalLeads(formIds, pageToken, Math.floor(Date.now() / 1000) - LOOKBACK_H * 3600);
+
+  const stand = { store: geheugen.opslag(event, "afp-leads"), geheugen: geheugen.opslag(event), gekend: null, afpWeg: "", stop: false, deadline: start + 22000 };
+  if (stand.store) { try { stand.gekend = new Set(((await geheugen.binnen(stand.store.list(), 4000)).blobs || []).map((b) => b.key)); } catch (e) { console.warn("opslag niet leesbaar, AircoFlowPro beslist wat nieuw is:", e.message); } }
+  const tel = { nieuw: 0, fout: 0, later: 0, klaar: 0 };
+  for (const k of leads) {
+    if (stand.gekend && stand.gekend.has("meta-" + k.lead.id)) { tel.klaar++; continue; }
+    if (stand.stop || tel.nieuw + tel.fout >= MAX_PER_RUN || over() < 12000) { tel.later++; continue; } // de rest de volgende run
+    try { tel[await verwerk(k, stand)]++; } catch (e) { tel.fout++; console.error("lead " + k.lead.id + " mislukt:", e.message); }
+  }
+  console.log(`meta-leads-sync klaar: ${tel.nieuw} nieuw in AircoFlowPro, ${tel.klaar} al verwerkt, ${tel.fout} mislukt, ${tel.later} volgende run, ${test} Meta-testlead(s) genegeerd`);
+
+  // Onderhoud van het geheugen, enkel in een rustige run: eenmalig de vroegere Meta-aanvragen erin, en elke nacht alles ouder dan 2 jaar eruit
+  if (stand.geheugen && !tel.nieuw && !tel.fout && !tel.later && over() > 12000) {
+    try {
+      if (!(await geheugen.binnen(stand.geheugen.get(geheugen.START), 2000))) {
+        const oud = await haalLeads(formIds, pageToken, Math.floor(Date.now() / 1000) - START_DAGEN * 86400);
+        console.log("lead-geheugen gestart: " + (await geheugen.vulAan(stand.geheugen, oud.leads.map((k) => ({ d: k.payload.data, op: k.lead.created_time })))) + " codes");
+      } else if (new Date(start).getUTCHours() === 2 && new Date(start).getUTCMinutes() < 10) console.log("lead-geheugen opgeruimd: " + (await geheugen.ruimOp(stand.geheugen)));
+    } catch (e) { console.warn("lead-geheugen: onderhoud volgende run opnieuw:", e.message); }
+  }
+  return { statusCode: 200, body: JSON.stringify(tel) };
 };
-exports._test = { toPayload, odooBeschrijving, odoo };
+exports._test = { toPayload };

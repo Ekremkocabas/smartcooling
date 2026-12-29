@@ -1,17 +1,15 @@
-// netlify/functions/lead-process-background.js  (v11)
-// Background function (tot 15 min): Odoo lead/offerte met 3 pogingen, daarna lead-mail via Brevo.
-const crypto = require("crypto");
+// netlify/functions/lead-process-background.js  (v12, 29/12/2026: zonder Odoo)
+// Background function (tot 15 min): lead naar AircoFlowPro met 4 pogingen, daarna de lead-mail en het adviesrapport via Brevo.
 const { processLead } = require("./lib/lead.js");
-const { getStore, connectLambda } = require("@netlify/blobs");
-function krasStore(event) { try { connectLambda(event); return getStore("kras"); } catch (e) { console.warn("kras-opslag niet beschikbaar:", e.message); return null; } }
-const token = () => crypto.createHash("sha256").update("lead:" + (process.env.ODOO_API_KEY || "")).digest("hex");
+const { interneSleutel } = require("./lib/afp.js");
+const { opslag } = require("./lib/geheugen.js");
 
 exports.handler = async (event) => {
-  const h = event.headers || {};
-  if ((h["x-lead-token"] || h["X-Lead-Token"]) !== token()) { console.warn("lead-process: ongeldig token"); return { statusCode: 403, body: "forbidden" }; }
+  const h = event.headers || {}, sleutel = interneSleutel();
+  if (!sleutel || (h["x-lead-token"] || h["X-Lead-Token"]) !== sleutel) { console.warn("lead-process: ongeldig token"); return { statusCode: 403, body: "forbidden" }; }
   let payload = {};
   try { payload = JSON.parse(event.body || "{}").payload || {}; } catch (e) { return { statusCode: 400, body: "bad json" }; }
-  const out = await processLead(payload, { krasStore: krasStore(event), attempts: 3, odooTimeout: 40000, waitMs: (process.env.FAST_TEST ? [50,50] : [20000, 40000]) });
+  const out = await processLead(payload, { krasStore: opslag(event, "kras"), geheugen: opslag(event), ...(process.env.FAST_TEST ? { waitMs: [50] } : {}) });
   console.log("lead-process klaar:", JSON.stringify(out));
   return { statusCode: 200, body: JSON.stringify(out) };
 };

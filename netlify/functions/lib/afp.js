@@ -1,17 +1,18 @@
-// netlify/functions/lib/afp.js  (v1.1, 27/11/2026 — testweek AircoFlowPro naast Odoo; v1.1: tijdsgrenzen op wachten, opslag en Odoo-lezen)
-// Stuurt een aanvraag (website-formulier of Meta-leadformulier) OOK naar de lead-webhook van AircoFlowPro (AFP).
-// Odoo en de lead-mail via Brevo blijven exact zoals ze waren: AFP komt er enkel bij, NA die stappen.
-// Een fout bij AFP breekt nooit iets: elke functie hier vangt zelf alles op en geeft een resultaat terug (gooit nooit).
+// netlify/functions/lib/afp.js  (v2, 29/12/2026: AircoFlowPro is de enige bestemming van de leads, Odoo is eruit)
+// Stuurt een aanvraag (website-formulier of Meta-leadformulier) naar de lead-webhook van AircoFlowPro (AFP).
+// Elke functie hier vangt zelf alles op en geeft een resultaat terug (gooit nooit): {ok, kaart_id, nieuw, bestond, pogingen} of {ok: false, fout}
+// of {overgeslagen}. Lukt het niet, dan meldt de lead-mail dat (lib/lead.js) en probeert meta-leads-sync het de volgende run opnieuw.
 //
 // Netlify environment variables (in de Netlify-UI, NOOIT in dit bestand):
 //   AFP_LEADS_URL  het webhook-adres uit AFP (Leads › Borden beheren › Leadbronnen › "Webhook-adres kopiëren"),
 //                  bv. https://<app>/api/leads/webhook/<token>
 //   AFP_LEADS_KEY  de geheime sleutel uit hetzelfde blok ("Sleutel maken"); gaat enkel in de kop X-Sleutel.
-// Ontbreekt één van beide, dan doet deze module niets (geen extra verkeer, geen fout).
+// Ontbreekt één van beide, dan vertrekt er niets en staat "NIET IN AIRCOFLOWPRO" in de lead-mail.
 //
 // Dubbels: externe_id = "web:<id van de Netlify-inzending>" of "meta:<Meta lead-ID>". AFP maakt voor een id dat het al kent
 // nooit een tweede kaart (antwoord {bestond: true}). Een bestaande klant met een open kaart krijgt ook geen tweede kaart.
 // AFP stuurt nooit een mail naar de klant.
+// AFP weigert een aanvraag met een ongeldig e-mailadres of een te lange naam (422): netjes() vangt dat op, de rest staat in de Notities.
 
 const crypto = require("crypto");
 
@@ -19,9 +20,13 @@ const ingesteld = () => Boolean((process.env.AFP_LEADS_URL || "").trim() && (pro
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MAX_ITEMS = 40, MAX_WAARDE = 500, MAX_LABEL = 80; // grenzen van de AFP-webhook (veld "aanvraag")
 const TEST_LEAD = /<test lead:|^test@meta\.com$/i;
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/; // zelfde regel als de webhook
 const MAX_WACHT = 65000; // langste wachttijd tussen twee pogingen (de rem van de webhook telt per minuut)
-// belofte met tijdsgrens: een trage opslag of een trage Odoo mag de functie nooit tot aan haar time-out ophouden
-const binnen = (p, ms, wat) => { let t; return Promise.race([p, new Promise((_, nee) => { t = setTimeout(() => nee(new Error(wat + ": geen antwoord binnen " + Math.round(ms / 1000) + " s")), ms); })]).finally(() => clearTimeout(t)); };
+// Interne sleutel tussen submission-created en lead-process-background (leeg = niet ingesteld)
+const interneSleutel = () => (ingesteld() ? crypto.createHash("sha256").update("lead:" + process.env.AFP_LEADS_KEY.trim()).digest("hex") : "");
+// Adres van de kaart in de app (zelfde host als de webhook), voor de link in de lead-mail
+function kaartLink(id) { try { return id ? new URL(process.env.AFP_LEADS_URL.trim()).origin + "/leads/kaart/" + encodeURIComponent(id) : ""; } catch (e) { return ""; } }
+const netjes = (body) => Object.assign(body, { naam: txt(body.naam).slice(0, 120), email: EMAIL.test(body.email) ? body.email : "" });
 
 const txt = (v) => (v == null ? "" : String(v)).replace(/\r\n?/g, "\n").trim();
 const cleanMeta = (v) => String(v || "").replace(/_?–_?/g, "–").replace(/_/g, " ").replace(/\s+/g, " ").trim();
@@ -41,9 +46,8 @@ function regels(paren) {
   return [...uit.slice(0, MAX_ITEMS - 1), { label: "Overige velden", waarde: rest.slice(0, MAX_WAARDE) }];
 }
 
-// ---------- Notities: dezelfde beschrijving als in Odoo, als platte tekst ----------
-// De notitie wordt gemaakt UIT de Odoo-beschrijving zelf (de html die lib/lead.js naar Odoo stuurt): zelfde blokken
-// (Klant / Aanvraag / Herkomst …), zelfde rijen, zelfde waarden. Er kan dus niets minder in staan dan in Odoo.
+// ---------- Notities: de beschrijving van de aanvraag als platte tekst ----------
+// De notitie wordt gemaakt UIT de beschrijving van lib/lead.js (html): zelfde blokken (Klant / Aanvraag / Herkomst …), rijen en waarden.
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", euro: "€", ndash: "–", mdash: "—", middot: "·", plusmn: "±", sup2: "²", eacute: "é", euml: "ë", iuml: "ï" };
 function htmlNaarTekst(html) {
   return String(html || "")
@@ -59,7 +63,7 @@ function htmlNaarTekst(html) {
     .replace(/\n{3,}/g, "\n\n").trim();
 }
 const ontvangen = (iso) => { const d = iso ? new Date(iso) : new Date(); const x = isNaN(d) ? new Date() : d; return x.toLocaleString("nl-BE", { timeZone: "Europe/Brussels", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", ""); };
-// titel = de titel van de lead in Odoo; html = de Odoo-beschrijving; zonder html (Odoo niet leesbaar) valt het terug op de regels van Aanvraag.
+// titel en html = ctx.titel en ctx.beschrijving van lib/lead.js; zonder html valt het terug op de regels van Aanvraag.
 function notitie(titel, html, wanneer, regelsTerugval) {
   const tekst = html ? htmlNaarTekst(html) : (regelsTerugval || []).filter((x) => x.label !== "Titel").map((x) => `${x.label}: ${String(x.waarde).replace(/\n/g, "\n  ")}`).join("\n");
   return [titel, "Ontvangen: " + ontvangen(wanneer), "", tekst].join("\n").slice(0, 20000);
@@ -86,7 +90,7 @@ const isMeta = (d) => /^Meta-advertentie/i.test((d && d.bron_pagina) || "");
 const volNaam = (d) => [d.voornaam, d.naam].filter(Boolean).join(" ").trim();
 function monoInfo(d) { try { const m = JSON.parse(d.mono_json || ""); return m && Array.isArray(m.units) ? m : null; } catch (e) { return null; } }
 
-// Zelfde titel als de lead in Odoo krijgt (lib/lead.js)
+// Zelfde titel als in lib/lead.js
 function titelWebsite(form, d) {
   const naam = volNaam(d) || "onbekend";
   if (form === "aircocheck") return (monoInfo(d) ? `Aircocheck monoblock - ${naam} - ${d.gemeente || ""}` : `Aircocheck - ${naam} - ${d.gemeente || ""}`).replace(/ - $/, "");
@@ -204,10 +208,9 @@ async function stuur(body, opts) {
   return { ok: false, fout: laatste, pogingen: opts.attempts };
 }
 
-// Website: gebruikt door lib/lead.js (processLead), na Odoo en de lead-mail.
+// Website: gebruikt door lib/lead.js (processLead).
 async function stuurWebsiteLead(payload, opts) {
   try {
-    if (!ingesteld()) return { overgeslagen: "niet ingesteld" };
     let extra = null;
     if ((payload.form_name || "") === "aircocheck" && !monoInfo(payload.data || {}) && opts && typeof opts.score === "function") {
       try {
@@ -218,42 +221,14 @@ async function stuurWebsiteLead(payload, opts) {
       } catch (e) { extra = null; }
     }
     extra = Object.assign(extra || {}, { titel: opts && opts.titel, beschrijving: opts && opts.beschrijving });
-    return await stuur(vanWebsite(payload, extra), opts);
-  } catch (e) { console.error("AFP: onverwachte fout (Odoo en mail zijn niet geraakt):", e.message); return { ok: false, fout: e.message }; }
+    return await stuur(netjes(vanWebsite(payload, extra)), opts);
+  } catch (e) { console.error("AFP: onverwachte fout:", e.message); return { ok: false, fout: e.message }; }
 }
 
-// Meta: gebruikt door meta-leads-sync NA de hele Odoo-ronde. kandidaten = [{lead, formName, formId, payload, nieuwInOdoo}]
-// store = Netlify Blobs-opslag (onthoudt welke Meta-leads al in AFP staan; zonder opslag enkel de leads die deze run nieuw waren).
-// Max. `max` leads per run (rem van de webhook: 12/min per IP), stopt bij 429 of als de tijd van de geplande functie opraakt.
-async function stuurMetaLeads(kandidaten, opts) {
-  const o = Object.assign({ store: null, deadline: 0, max: 10, attempts: 3, timeoutMs: 6000, waitMs: [800, 2000] }, opts || {});
-  const res = { verstuurd: 0, al: 0, fout: 0, wacht: 0, overgeslagen: 0 };
-  try {
-    if (!ingesteld()) return { ...res, uit: true };
-    let gekend = null;
-    if (o.store) { try { const l = await binnen(o.store.list({ prefix: "meta-" }), 4000, "opslag"); gekend = new Set((l.blobs || []).map((b) => b.key)); } catch (e) { console.warn("AFP: opslag niet leesbaar, enkel nieuwe leads:", e.message); gekend = null; } }
-    let gestopt = false;
-    for (const k of kandidaten) {
-      const sleutel = "meta-" + k.lead.id;
-      if (gekend ? gekend.has(sleutel) : !k.nieuwInOdoo) { res.overgeslagen++; continue; }
-      if (!gestopt && o.deadline && o.deadline - Date.now() < 3000) gestopt = true; // te weinig tijd in deze run: de rest volgende run
-      if (gestopt || res.verstuurd + res.al + res.fout >= o.max) { res.wacht++; continue; }
-      let beschrijving = k.beschrijving || "";
-      if (!beschrijving && typeof o.beschrijving === "function") { try { beschrijving = (await binnen(o.beschrijving(k), o.deadline ? Math.max(1000, Math.min(5000, o.deadline - Date.now() - 2000)) : 5000, "Odoo-beschrijving")) || ""; } catch (e) { console.warn("AFP: Odoo-beschrijving niet gelezen (notitie uit de formuliervelden):", e.message); } }
-      const body = vanMeta(k.lead, k.formName, k.formId, k.payload, beschrijving);
-      const r = await stuur(body, { attempts: o.attempts, timeoutMs: o.timeoutMs, waitMs: o.waitMs, deadline: o.deadline, stopBij429: true });
-      if (r.ok) {
-        r.bestond ? res.al++ : res.verstuurd++;
-        if (o.store) { try { await binnen(o.store.set(sleutel, JSON.stringify({ at: new Date().toISOString(), kaart_id: r.kaart_id })), 3000, "opslag"); } catch (e) { console.warn("AFP: niet onthouden (volgende run opnieuw, AFP herkent het id):", e.message); } }
-      } else if (r.overgeslagen) res.overgeslagen++;
-      else {
-        res.fout++;
-        if (r.rem || !r.status || r.status >= 500) gestopt = true; // AFP onbereikbaar/overbelast: de rest volgende run
-      }
-    }
-  } catch (e) { console.error("AFP: onverwachte fout in Meta-ronde (Odoo is niet geraakt):", e.message); }
-  console.log(`AFP Meta-ronde: ${res.verstuurd} nieuw, ${res.al} al aanwezig, ${res.fout} mislukt, ${res.wacht} volgende run, ${res.overgeslagen} niet nodig`);
-  return res;
+// Meta: gebruikt door meta-leads-sync. k = {lead, formName, formId, payload}
+async function stuurMetaLead(k, beschrijving, opts) {
+  try { return await stuur(netjes(vanMeta(k.lead, k.formName, k.formId, k.payload, beschrijving)), opts); }
+  catch (e) { console.error("AFP: onverwachte fout:", e.message); return { ok: false, fout: e.message }; }
 }
 
-module.exports = { ingesteld, stuur, stuurWebsiteLead, stuurMetaLeads, vanWebsite, vanMeta, externeIdWebsite, regels, htmlNaarTekst, notitie };
+module.exports = { ingesteld, interneSleutel, kaartLink, stuur, stuurWebsiteLead, stuurMetaLead, vanWebsite, vanMeta, externeIdWebsite, regels, htmlNaarTekst, notitie };

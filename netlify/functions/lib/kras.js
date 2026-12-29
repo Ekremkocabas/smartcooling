@@ -3,12 +3,12 @@
 //     Bedragen vanaf € 75. Deelname telt al bij stap 1 (gegevens), zodat we elke deelnemer kunnen bellen.
 // Flow: /kras/ krassen (kras-reveal geeft bedrag + ondertekend token) -> Aircocheck (airco met buitenunit)
 //       -> bij verzenden: processLead verifieert het token, ontdubbelt (e-mail/gsm), maakt een INTERNE code,
-//          telt de deelnemer en zet bedrag + code in Odoo (x_kras_korting / x_kras_code / x_kras_nummer).
+//          telt de deelnemer en zet bedrag + code in de aanvraag (kaart in AircoFlowPro + lead-mail).
 // De klant ziet enkel het bedrag, nooit de code.
 const crypto = require("crypto");
 
 const END = () => process.env.KRAS_END || "2026-12-31";
-const SALT = () => process.env.KRAS_SALT || crypto.createHash("sha256").update("kras:" + (process.env.ODOO_API_KEY || "sc")).digest("hex");
+const SALT = () => process.env.KRAS_SALT || crypto.createHash("sha256").update("kras:" + (process.env.AFP_LEADS_KEY || "sc")).digest("hex");
 const TOKEN_DAYS = 7;
 const REEKS = [75, 75, 75, 75, 75, 100, 100, 100, 125, 125, 150];   // per 11 deelnemers (Ekrem 14/11, was 5×50/3×75/1×100/1×125/1×150)
 const OUD = [50, 75, 100, 125, 150];                                  // bedragen in oude tokens (v2) blijven geldig

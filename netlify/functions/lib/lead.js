@@ -1,32 +1,19 @@
-// netlify/functions/lib/lead.js  (v12 — gedeelde logica: Odoo lead/offerte + lead-mail via Brevo; v12: + AFP-webhook, zie lib/afp.js)
-// Gebruikt door submission-created.js (relay) en lead-process-background.js (3 pogingen, tot 15 min).
-// v10: stuurt na elke aanvraag een nette lead-mail naar info@smartcooling.be via Brevo (BREVO_API_KEY),
-//      ook als Odoo faalt (dan staat "NIET in Odoo gezet" in de mail). Vervangt de ruwe Netlify-formnotificatie.
-// Runs AUTOMATICALLY on every verified Netlify form submission.
-// Creates a lead in Odoo CRM for the forms "offerte" and "aircocheck".
-// Aircocheck: server-side scoring (kW per ruimte, multisplit, merk-kader, prijsband,
-// leadtemperatuur, bron) -> Odoo lead note. Nothing of this is shown to the customer.
+// netlify/functions/lib/lead.js  (v13, 29/12/2026: leads gaan rechtstreeks naar AircoFlowPro, zonder Odoo)
+// Gebruikt door submission-created.js (relay), lead-process-background.js (tot 15 min) en meta-leads-sync.js.
+// Volgorde per aanvraag (offerte, aircocheck): 1) lead naar AircoFlowPro (lib/afp.js), 2) lead-mail naar info@smartcooling.be via Brevo
+//   met een link naar de kaart, 3) adviesrapport-mail naar de klant (lib/klantrapport.js).
+// Lukt AircoFlowPro niet, dan vertrekken de mails toch en staat "NIET IN AIRCOFLOWPRO" in het onderwerp: er gaat nooit een aanvraag stil verloren.
+// Aircocheck: score op de server (kW per ruimte, multisplit, merk-kader, prijsband, leadtemperatuur, bron), enkel voor kantoor.
+// "Opnieuw ingevuld, bel dringend" en "geen tweede adviesrapport binnen 24 u": lib/geheugen.js (Netlify Blobs, versleutelde sleutels).
 //
-// Netlify environment variables (Netlify UI, no secrets in this file):
-//   ODOO_URL, ODOO_DB, ODOO_LOGIN, ODOO_API_KEY
-// Optional Odoo custom field (Studio, type Html) on crm.lead:
-//   x_studio_aircocheck_html  -> used by the adviesrapport e-mail template.
-//   If it does not exist yet, the lead is still created without it.
-// Monoblock (Aircocheck): the customer already saw a richtprijs excl. btw. The function
-//   writes the offerte lines into the lead, puts the offerte table in the e-mail html and
-//   tries to create a quotation (sale.order) with the matching Odoo products.
-//   Set ODOO_AUTO_QUOTE=0 in Netlify to disable quotation creation.
+// Netlify environment variables (in de Netlify-UI, NOOIT in dit bestand): AFP_LEADS_URL, AFP_LEADS_KEY (zie lib/afp.js), BREVO_API_KEY,
+//   KLANTRAPPORT_MODE (zie lib/klantrapport.js), optioneel LEAD_MAIL_TO / LEAD_MAIL_FROM.
 
 const kras = require("./kras.js");
 let sendKlantRapport = async function () { return { skipped: 'module niet geladen' }; };
 try { sendKlantRapport = require('./klantrapport').sendKlantRapport; } catch (e) { console.error('klantrapport module niet geladen: ' + e.message); }
-// AFP (testweek naast Odoo, 27/11/2026): zelfde lead ook naar de lead-webhook van AircoFlowPro. Enkel als AFP_LEADS_URL + AFP_LEADS_KEY bestaan.
-let afp = null;
-try { afp = require("./afp.js"); } catch (e) { console.error("afp module niet geladen (Odoo/mail werken gewoon): " + e.message); }
-const WEBSITE_SOURCE_ID = 18;   // utm.source "Website"
-const TEAM_SALES = 1;           // Verkoop (Airco)
-const TEAM_MONOBLOCK = 4;       // Monoblock
-const STAGE_NIEUW = 1;          // "Nieuw Lead"
+const afp = require("./afp.js");
+const geheugen = require("./geheugen.js");
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const nl = (n) => Number(n).toFixed(1).replace(".", ",");
@@ -126,7 +113,7 @@ function parseMono(d) {
   return null;
 }
 const eur = (n) => "€ " + Number(n || 0).toLocaleString("nl-BE", { minimumFractionDigits: Number(n || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 });
-// Monoblock sinds 01/12/2026: toestellen getoond incl. 6 % btw en plaatsing (l.pi), extra's excl. btw (l.p); totaal_excl blijft voor Odoo.
+// Monoblock sinds 01/12/2026: toestellen getoond incl. 6 % btw en plaatsing (l.pi), extra's excl. btw (l.p); totaal_excl blijft de som zonder btw.
 const monoTot = (m) => (m && m.totaal_incl != null ? `${eur(m.totaal_incl)} incl. 6 % btw` : `${eur(m && m.totaal_excl)} excl. btw`);
 const monoRegel = (l) => (l.pi != null ? `${eur(l.pi)} incl. 6 % btw` : l.p == null ? (l.txt || "—") : `${eur(l.p)} excl. btw`);
 function monoReportHtml(d, m) {
@@ -144,44 +131,6 @@ function monoReportHtml(d, m) {
 <p style="font-family:Arial,sans-serif;font-size:13px;color:#5B6F80;margin:8px 0 22px">Standaardplaatsing per toestel: boringen, condensafvoer, standaard roosters, aansluiting op het stopcontact, testen en uitleg. Diamantboring droog met stofafzuiging. Toestelprijzen incl. 6&nbsp;% btw en standaardplaatsing (particulier, woning); extra's excl. btw. Bedrijven: 21&nbsp;% btw. Definitieve prijs na gratis plaatsbezoek. Meestal binnen 1 week geplaatst.</p>
 <h3 style="font-family:Arial,sans-serif;font-size:17px;margin:0 0 8px;color:#0A1622">Uw gegevens</h3>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:15px;color:#0A1622">${info}</table>`;
-}
-
-// Odoo-producten zoeken op naam (ilike); niet gevonden -> notitieregel in de offerte
-const PRODUCT_KEYS = [
-  { re: /Polar\+ 25/i, keys: ["Polar+ 25", "Polar Plus 25", "Polar+", "Polar Plus"] },
-  { re: /Polar Tower/i, keys: ["Polar Tower"] },
-  { re: /Polar Pro 40/i, keys: ["Polar Pro 40", "Polar Pro"] },
-  { re: /^Speciale buitenkleppen/i, keys: ["Speciale buitenkleppen", "buitenkleppen"] },
-  { re: /^Betonboring/i, keys: ["Betonboring"] },
-  { re: /^Speciale roosters/i, keys: ["Speciale roosters"] },
-  { re: /^Aparte elektrische lijn/i, keys: ["Aparte elektrische lijn", "voedingskabel"] },
-  { re: /^Oud toestel/i, keys: ["Oud toestel"] },
-];
-async function createQuotation(rpc, DB, uid, KEY, partnerId, leadId, m, naam) {
-  if (!partnerId) return null;
-  const cache = {};
-  const findProduct = async (keys) => {
-    for (const k of keys) {
-      if (cache[k] !== undefined) { if (cache[k]) return cache[k]; continue; }
-      const r = await rpc("object", "execute_kw", [DB, uid, KEY, "product.product", "search_read", [[["name", "ilike", k], ["sale_ok", "=", true]]], { fields: ["id", "name"], limit: 1 }]);
-      cache[k] = r && r.length ? r[0].id : null;
-      if (cache[k]) return cache[k];
-    }
-    return null;
-  };
-  const lines = [];
-  for (const l of m.lines || []) {
-    const mt = /× (\d+)$/.exec(l.t); const qty = mt ? Number(mt[1]) : 1;
-    const def = PRODUCT_KEYS.find((x) => x.re.test(l.t.replace(/^Monoblock \d+: /, "")));
-    const pid = def ? await findProduct(def.keys) : null;
-    if (pid && l.p != null) lines.push([0, 0, { product_id: pid, product_uom_qty: qty, price_unit: Math.round(l.p / qty * 100) / 100, name: l.t }]);
-    else if (pid) lines.push([0, 0, { product_id: pid, product_uom_qty: 1, name: l.t + (l.txt ? " – " + l.txt : "") }]);
-    else lines.push([0, 0, { display_type: "line_note", name: l.t + (l.p != null ? " – " + eur(l.p) : l.txt ? " – " + l.txt : "") + (def ? " (product niet gevonden in Odoo)" : "") }]);
-  }
-  lines.push([0, 0, { display_type: "line_note", name: "Richtprijs uit de Aircocheck: " + monoTot(m) + (m.totaal_incl != null ? " (= " + eur(m.totaal_excl) + " excl. btw; toestellen incl. 6 % btw, extra's + 6 % btw)" : "") + ". Standaardplaatsing per toestel: boringen, condensafvoer, standaard roosters, aansluiting op stopcontact, testen en uitleg. Definitieve prijs na gratis plaatsbezoek." }]);
-  const vals = { partner_id: partnerId, opportunity_id: leadId, origin: "Aircocheck monoblock – " + (naam || ""), order_line: lines };
-  try { return await rpc("object", "execute_kw", [DB, uid, KEY, "sale.order", "create", [vals]]); }
-  catch (e) { delete vals.opportunity_id; return await rpc("object", "execute_kw", [DB, uid, KEY, "sale.order", "create", [vals]]); }
 }
 
 // ---------- Lead-mail naar Smart Cooling via Brevo (v10) ----------
@@ -219,9 +168,9 @@ function actionsHtml(d, naam) {
 }
 // Voorgestelde volgende stap (intern)
 function nextStep(ctx) {
-  const { d, mono, s, odoo } = ctx;
+  const { d, mono, s } = ctx;
   const wanneer = d.dagdeel && d.dagdeel !== "Maakt niet uit" ? ` (klant is best bereikbaar: ${d.dagdeel.toLowerCase()})` : d.belmoment ? ` (gewenst belmoment: ${d.belmoment.toLowerCase()})` : "";
-  if (mono) return odoo && odoo.soId ? `offerte S${odoo.soId} staat klaar in Odoo – nakijken en versturen, dan bellen voor het plaatsbezoek${wanneer}.` : `richtprijs is al getoond – bel voor het plaatsbezoek en bevestig de offerte${wanneer}.`;
+  if (mono) return `richtprijs is al getoond – bel voor het plaatsbezoek en bevestig de offerte${wanneer}.`;
   if (s && s.temp === "HEET") return `warme lead – vandaag nog bellen${wanneer}.`;
   if (s && s.temp === "WARM") return `binnen 24 u bellen${wanneer}.`;
   return `bellen of mailen binnen 1–2 werkdagen${wanneer}.`;
@@ -230,7 +179,7 @@ function nextStep(ctx) {
 // Meta-lead (via meta-leads-sync) of website-aanvraag? Meta zet bron_pagina "Meta-advertentie – …"
 const isMetaLead = (d) => /^Meta-advertentie/i.test((d && d.bron_pagina) || "");
 function leadMailHtml(ctx) {
-  const { d, form, naam, mono, s, odoo } = ctx;
+  const { d, form, naam, mono, s } = ctx;
   const isMonoSys = !!mono || /monoblock/i.test(d.systeem || "");
   const typeLabel = isMonoSys ? "Monoblock" : "Airco met buitenunit";
   const meta = isMetaLead(d);
@@ -305,10 +254,10 @@ function leadMailHtml(ctx) {
     ["Pagina", (() => { const v = (d.landingspagina && d.landingspagina !== "/" ? d.landingspagina : d.bron_pagina) || ""; return !v || v === "/" ? "Homepagina" : v.charAt(0) === "/" ? SITE + v : v; })()],
     ["Apparaat", d.apparaat && d.apparaat !== "mobiel" && d.apparaat !== "desktop" ? d.apparaat : ""],
   ]);
-  const ok = odoo && odoo.leadId;
-  const odooHtml = ok
-    ? `<span style="display:inline-block;background:#E6F4EA;color:#1E7B34;border-radius:14px;padding:5px 14px;font-weight:bold">&#10004; Lead aangemaakt in Odoo</span> &nbsp;<a href="${esc(odoo.url)}" style="color:#1B6FB3;font-weight:bold">Open lead #${odoo.leadId}</a>${odoo.soId ? ` &nbsp;·&nbsp; offerte S${odoo.soId} aangemaakt` : ""}${ctx.pogingen > 1 ? ` <span style="color:#5B6F80">(na ${ctx.pogingen} pogingen)</span>` : ""}`
-    : `<span style="display:inline-block;background:#FDECEC;color:#B42318;border-radius:14px;padding:5px 14px;font-weight:bold">&#10008; NIET in Odoo gezet</span> &nbsp;<span style="color:#B42318">Lead handmatig invoeren.</span><br><span style="font-size:12px;color:#5B6F80">${esc((odoo && odoo.error) || "onbekende fout")}</span>`;
+  const a = ctx.afp || {}, link = afp.kaartLink(a.kaart_id);
+  const afpHtml = a.ok
+    ? `<span style="display:inline-block;background:#E6F4EA;color:#1E7B34;border-radius:14px;padding:5px 14px;font-weight:bold">&#10004; Lead in AircoFlowPro</span>${link ? ` &nbsp;<a href="${esc(link)}" style="color:#1B6FB3;font-weight:bold">Open de kaart</a>` : a.bestond ? ` <span style="color:#5B6F80">(de kaart staat in het Archief)</span>` : ""}${a.pogingen > 1 ? ` <span style="color:#5B6F80">(na ${a.pogingen} pogingen)</span>` : ""}`
+    : `<span style="display:inline-block;background:#FDECEC;color:#B42318;border-radius:14px;padding:5px 14px;font-weight:bold">&#10008; NIET in AircoFlowPro gezet</span> &nbsp;<span style="color:#B42318">${ctx.opnieuwProberen ? "Wordt tot 48 uur na de aanvraag elke 10 minuten opnieuw geprobeerd." : "Lead handmatig invoeren."}</span><br><span style="font-size:12px;color:#5B6F80">${esc(a.fout || a.overgeslagen || "onbekende fout")}</span>`;
   const temp = s ? s.temp : mono ? "HEET" : shortTemp(d);
   const tempKleur = /HEET/.test(temp) ? "#C0392B" : /WARM/.test(temp) ? "#D68910" : "#1B6FB3";
   return `<!doctype html><html><body style="margin:0;padding:0;background:#EEF3F7">
@@ -319,14 +268,14 @@ function leadMailHtml(ctx) {
 <div style="font-size:24px;font-weight:bold;color:#0A1622;margin:6px 0 10px">${esc(naam || "Onbekend")}${d.gemeente ? ` <span style="font-weight:normal;color:#5B6F80">· ${esc(d.gemeente)}</span>` : ""}</div>
 <span style="display:inline-block;background:${tempKleur};color:#fff;border-radius:14px;padding:5px 14px;font-size:13px;font-weight:bold">${esc(temp)}</span> <span style="display:inline-block;background:${isMonoSys ? "#C2691E" : "#1B6FB3"};color:#fff;border-radius:14px;padding:5px 14px;font-size:13px;font-weight:bold">${esc(typeLabel)}</span> <span style="font-size:12px;color:#5B6F80">via ${esc(bronLabel)}</span></td></tr>
 ${actionsHtml(d, naam)}
-${ctx.eerder ? `<tr><td style="padding:12px 28px 0"><div style="background:#FDECEC;border-left:6px solid #C0392B;border-radius:6px;padding:12px 14px;font-size:14px;color:#0A1622"><div style="font-size:18px;font-weight:bold;color:#C0392B;margin-bottom:4px">&#128222; OPNIEUW INGEVULD &ndash; BEL DRINGEND</div>Deze klant vulde al eerder in op <b>${esc(ctx.eerder.datum)}${ctx.eerder.uur ? " om " + esc(ctx.eerder.uur) : ""}</b>${ctx.eerder.aantal > 1 ? ` (al <b>${ctx.eerder.aantal}×</b> eerder)` : ""} en heeft nog interesse. &mdash; ${esc(ctx.eerder.naam)}${ctx.eerder.url ? ` (<a href="${esc(ctx.eerder.url)}" style="color:#1B6FB3">lead #${ctx.eerder.id}</a>)` : ""}${ctx.rapportOvergeslagen ? `<br><span style="font-size:13px;color:#5B6F80">Adviesrapport niet opnieuw naar de klant gestuurd (al een aanvraag in de laatste 24 u).</span>` : ""}</div></td></tr>` : ""}
+${ctx.eerder ? `<tr><td style="padding:12px 28px 0"><div style="background:#FDECEC;border-left:6px solid #C0392B;border-radius:6px;padding:12px 14px;font-size:14px;color:#0A1622"><div style="font-size:18px;font-weight:bold;color:#C0392B;margin-bottom:4px">&#128222; OPNIEUW INGEVULD &ndash; BEL DRINGEND</div>Deze klant vulde al eerder in op <b>${esc(ctx.eerder.datum)}${ctx.eerder.uur ? " om " + esc(ctx.eerder.uur) : ""}</b>${ctx.eerder.aantal > 1 ? ` (al <b>${ctx.eerder.aantal}×</b> eerder)` : ""} en heeft nog interesse.${ctx.rapportOvergeslagen ? `<br><span style="font-size:13px;color:#5B6F80">Adviesrapport niet opnieuw naar de klant gestuurd (al een aanvraag in de laatste 24 u).</span>` : ""}</div></td></tr>` : ctx.alBekend ? `<tr><td style="padding:12px 28px 0"><div style="background:#FDECEC;border-left:6px solid #C0392B;border-radius:6px;padding:12px 14px;font-size:14px;color:#0A1622"><div style="font-size:18px;font-weight:bold;color:#C0392B;margin-bottom:4px">&#128222; BESTAANDE KLANT VROEG OPNIEUW &ndash; BEL DRINGEND</div>Deze klant had al een open kaart in AircoFlowPro. De nieuwe aanvraag staat erbij.</div></td></tr>` : ""}
 ${nextStep(ctx) ? `<tr><td style="padding:12px 28px 0"><div style="background:#E8F1FA;border-left:4px solid #1B6FB3;border-radius:6px;padding:10px 14px;font-size:14px;color:#0A1622">&#10148; <b>Volgende stap:</b> ${nextStep(ctx)}</div></td></tr>` : ""}
 ${mblock("Klant", klant)}
 ${mblock("Aanvraag", aanvraag)}
 ${mblock("Monoblock – richtprijs zoals getoond aan de klant", monoHtml, "#C2691E")}
 ${mblock("Intern advies (niet voor de klant)", intern, "#5B6F80")}
 ${mblock("Herkomst", herkomst, "#5B6F80")}
-<tr><td style="padding:20px 28px 26px"><div style="background:#F6F9FC;border-radius:10px;padding:14px 16px;font-size:14px">${odooHtml}</div></td></tr>
+<tr><td style="padding:20px 28px 26px"><div style="background:#F6F9FC;border-radius:10px;padding:14px 16px;font-size:14px">${afpHtml}</div></td></tr>
 <tr><td style="padding:14px 28px;background:#0A1622;color:#9FB3C4;font-size:12px">Smart Cooling · automatische lead-melding · beantwoord deze mail om de klant rechtstreeks te mailen</td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -336,18 +285,18 @@ async function sendLeadMail(ctx) {
   if (!key) { console.warn("BREVO_API_KEY ontbreekt – lead-mail overgeslagen"); return false; }
   const { d, naam, mono, form } = ctx;
   const type = (mono || /monoblock/i.test(d.systeem || "")) ? "Monoblock" : "Airco";
-  const ok = ctx.odoo && ctx.odoo.leadId;
+  const ok = ctx.afp && ctx.afp.ok;
   const temp = ctx.s ? ctx.s.temp : mono ? "HEET" : shortTemp(d);
   const meta = isMetaLead(d);
   // Meta (11/12/2026, Ekrem): merk + model bovenaan in het onderwerp, bv. "📣 META · 🔥 HEET · Toshiba Shorai Curve · naam · gemeente · km"
   const typeOnderwerp = meta && d.systeem && type !== "Monoblock" ? d.systeem : type;
-  const prefix = (meta ? "📣 META · " : "🌐 SITE · ") + (!ok ? "⚠ NIET IN ODOO · " + typeOnderwerp : (temp === "HEET" ? "🔥 HEET" : temp === "WARM" ? "🟠 WARM" : "🔵 LAUW") + " · " + typeOnderwerp);
+  const prefix = (meta ? "📣 META · " : "🌐 SITE · ") + (!ok ? "⚠ NIET IN AIRCOFLOWPRO · " + typeOnderwerp : (temp === "HEET" ? "🔥 HEET" : temp === "WARM" ? "🟠 WARM" : "🔵 LAUW") + " · " + typeOnderwerp);
   const extra = ctx.kras && ctx.kras.korting ? "🎟 Kraskaart € " + ctx.kras.korting + " · " + ctx.kras.code : form === "kras" ? "🎟 Kraskaart € " + (d.korting || "?") + " · " + (d.code || "") : mono ? eur(mono.totaal_excl) : ctx.s && ctx.s.rooms.length ? ctx.s.rooms.length + (ctx.s.rooms.length === 1 ? " ruimte" : " ruimtes") : "";
-  const herhaal = ctx.eerder ? "🔁 OPNIEUW INGEVULD (eerder " + ctx.eerder.datum + ") – BEL DRINGEND · " : "";
+  const herhaal = ctx.eerder ? "🔁 OPNIEUW INGEVULD (eerder " + ctx.eerder.datum + ") – BEL DRINGEND · " : ctx.alBekend ? "🔁 BESTAANDE KLANT VROEG OPNIEUW – BEL DRINGEND · " : "";
   const subject = [herhaal + prefix, d.naam || naam || "onbekend", d.gemeente, extra, ctx.afstand && ctx.afstand.km != null ? Math.round(ctx.afstand.km) + " km" : ""].filter(Boolean).join(" · ");
   const body = {
     sender: { name: meta ? "Smart Cooling META" : "Smart Cooling website", email: MAIL_FROM() },
-    ...(ctx.eerder ? { headers: { "X-Priority": "1", "Importance": "high" } } : {}),
+    ...(ctx.eerder || ctx.alBekend ? { headers: { "X-Priority": "1", "Importance": "high" } } : {}),
     to: [{ email: MAIL_TO() }],
     subject, htmlContent: leadMailHtml(ctx),
     tags: ["lead", form],
@@ -384,84 +333,10 @@ async function afstand(d) {
 }
 const withTimeout = (p, ms, label) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(label + " duurde langer dan " + ms / 1000 + " s")), ms))]);
 
-// ---- HTML helpers voor een leesbare notitie in Odoo ----
+// ---- HTML helpers voor de beschrijving van de aanvraag (wordt de tekst in Notities van de kaart, zie lib/afp.js) ----
 const ed = (v) => String(v == null || v === "" ? "-" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const row = (k, v) => `<tr><td style="padding:3px 14px 3px 0;color:#5b6b7a;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:3px 0;vertical-align:top">${v}</td></tr>`;
 const block = (title, rows) => `<h4 style="margin:14px 0 4px;color:#0A1622">${title}</h4><table style="border-collapse:collapse;font-size:14px">${rows.join("")}</table>`;
-const bandMid = (band) => { const n = String(band || "").replace(/\./g, "").match(/\d+/g); if (!n || !n.length) return 0; const a = n.map(Number); return Math.round((Math.min(...a) + Math.max(...a)) / 2); };
-
-// Odoo: contact koppelen, lead aanmaken, (monoblock) offerte aanmaken. Gooit bij fout.
-async function pushToOdoo(vals, extra, mono, naam) {
-  const URL = process.env.ODOO_URL, DB = process.env.ODOO_DB, LOGIN = process.env.ODOO_LOGIN, KEY = process.env.ODOO_API_KEY;
-  if (!URL || !DB || !LOGIN || !KEY) throw new Error("Odoo-instellingen (env vars) ontbreken in Netlify");
-  const rpc = async (service, method, args) => {
-    const res = await fetch(`${URL}/jsonrpc`, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", method: "call", params: { service, method, args } }) });
-    const j = await res.json();
-    if (j.error) throw new Error((j.error.data && j.error.data.message) || j.error.message || JSON.stringify(j.error));
-    return j.result;
-  };
-  const uid = await rpc("common", "authenticate", [DB, LOGIN, KEY, {}]);
-  if (!uid) throw new Error("Odoo-aanmelding mislukt (login/API key nakijken)");
-
-  // Bekende klant (eerdere lead) + bestaand contact: parallel opzoeken (sneller)
-  let eerder = null, pid = null;
-  const prevDom = ["|", ["email_from", "=ilike", vals.email_from || "__none__"], ["phone", "ilike", (vals.phone || "__none__").replace(/\s|\/|\./g, "").slice(-8)]];
-  const [prev, found] = await Promise.all([
-    rpc("object", "execute_kw", [DB, uid, KEY, "crm.lead", "search_read", [prevDom], { fields: ["id", "name", "create_date"], limit: 1, order: "create_date desc" }]).catch((e) => { console.warn("eerdere lead check mislukt:", e.message); return []; }),
-    vals.email_from ? rpc("object", "execute_kw", [DB, uid, KEY, "res.partner", "search", [[["email", "=ilike", vals.email_from]]], { limit: 1 }]).catch((e) => { console.warn("partner search mislukt:", e.message); return []; }) : Promise.resolve([]),
-  ]);
-  if (prev && prev.length) {
-    const p = prev[0]; const dt = new Date(p.create_date.replace(" ", "T") + "Z");
-    const uur = dt.toLocaleTimeString("nl-BE", { timeZone: "Europe/Brussels", hour: "2-digit", minute: "2-digit" });
-    eerder = { id: p.id, naam: p.name, ts: dt.getTime(), datum: dt.toLocaleDateString("nl-BE", { timeZone: "Europe/Brussels" }), uur, url: `${URL.replace(/\/$/, "")}/odoo/crm/${p.id}` };
-    // hoeveel keer al eerder ingevuld (Ekrem 26/11: opnieuw ingevuld = dringend bellen)
-    try { eerder.aantal = await rpc("object", "execute_kw", [DB, uid, KEY, "crm.lead", "search_count", [[...prevDom, ["active", "in", [true, false]]]]]); } catch (e) { eerder.aantal = 1; }
-  }
-  if (found && found.length) pid = found[0];
-  else if (vals.email_from || vals.contact_name) {
-    try { pid = await rpc("object", "execute_kw", [DB, uid, KEY, "res.partner", "create", [{ name: vals.contact_name || vals.email_from, email: vals.email_from || false, phone: vals.phone || false, street: vals.street || false, zip: vals.zip || false, city: vals.city || false }]]); }
-    catch (e) { console.warn("partner create failed (lead wordt toch aangemaakt):", e.message); }
-  }
-  if (pid) vals.partner_id = pid;
-
-  let leadId;
-  try {
-    leadId = await rpc("object", "execute_kw", [DB, uid, KEY, "crm.lead", "create", [{ ...vals, ...extra }]]);
-  } catch (e) {
-    if (Object.keys(extra).length) {
-      console.warn("create with extra fields failed, retrying without:", e.message);
-      leadId = await rpc("object", "execute_kw", [DB, uid, KEY, "crm.lead", "create", [vals]]);
-    } else throw e;
-  }
-  console.log("Odoo lead created:", leadId);
-  let soId = null;
-  if (mono && process.env.ODOO_AUTO_QUOTE !== "0") {
-    try { soId = await createQuotation(rpc, DB, uid, KEY, vals.partner_id, leadId, mono, naam); console.log("Odoo quotation created:", soId); }
-    catch (e) { console.warn("quotation not created (lead is OK):", e.message); }
-  }
-  return { leadId, soId, eerder, url: `${URL.replace(/\/$/, "")}/odoo/crm/${leadId}` };
-}
-
-
-// Kraskaart v3 stap 2: bestaande lead bijwerken (gevonden via x_kras_code). Geen nieuwe lead.
-async function updateKrasLead(u) {
-  const URL = process.env.ODOO_URL, DB = process.env.ODOO_DB, LOGIN = process.env.ODOO_LOGIN, KEY = process.env.ODOO_API_KEY;
-  if (!URL || !DB || !LOGIN || !KEY) throw new Error("Odoo-instellingen (env vars) ontbreken in Netlify");
-  const rpc = async (service, method, args) => {
-    const res = await fetch(`${URL}/jsonrpc`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", method: "call", params: { service, method, args } }) });
-    const j = await res.json(); if (j.error) throw new Error((j.error.data && j.error.data.message) || j.error.message || JSON.stringify(j.error)); return j.result;
-  };
-  const uid = await rpc("common", "authenticate", [DB, LOGIN, KEY, {}]); if (!uid) throw new Error("Odoo-aanmelding mislukt");
-  const found = await rpc("object", "execute_kw", [DB, uid, KEY, "crm.lead", "search_read", [[["x_kras_code", "=", u.__krasUpdate]]], { fields: ["id", "name", "description"], limit: 1, order: "id asc", context: { active_test: false } }]);
-  if (!found.length) throw new Error("kraskaart-lead met deze code niet gevonden (stap 1 nog niet verwerkt?)");
-  const l = found[0];
-  const name = l.name.replace(/ · gegevens - /, " · " + (u.nameSuffix || "aangevuld") + " - ");
-  await rpc("object", "execute_kw", [DB, uid, KEY, "crm.lead", "write", [[l.id], { name, description: u.descTop + (l.description || ""), priority: "3" }]]);
-  console.log("Odoo kraskaart-lead bijgewerkt:", l.id);
-  return { leadId: l.id, url: `${URL.replace(/\/$/, "")}/odoo/crm/${l.id}`, bijgewerkt: true };
-}
-
 // Klantmail kraskaart: enkel het bedrag (NOOIT de code) + voorwaarden
 async function sendKrasKlantMail(ctx) {
   const key = process.env.BREVO_API_KEY; if (!key) return false;
@@ -507,37 +382,28 @@ async function sendKrasKlantMail(ctx) {
   return true;
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// Verwerkt één formulierinzending: Odoo (met pogingen) + rijafstand + lead-mail. Gooit nooit.
-async function processLead(payload, opts) {
-  opts = Object.assign({ attempts: 3, odooTimeout: 40000, waitMs: [20000, 40000] }, opts || {});
+const FORMULIEREN = ["offerte", "aircocheck", "kras"];
+// Leest de aanvraag: score/richtprijs, titel en beschrijving (die twee worden de Notities van de kaart in AircoFlowPro). Gooit nooit.
+async function maakLead(payload, opts) {
+  opts = opts || {};
   const form = payload.form_name || "offerte";
-  if (!["offerte", "aircocheck", "kras"].includes(form)) return { ignored: true };
   const d = payload.data || {};
-  let ctx = null;
+  const naam = [d.voornaam, d.naam].filter(Boolean).join(" ").trim();
+  const ctx = { d, form, naam, mono: null, s: null, afp: null, titel: "", beschrijving: "", op: payload.created_at || "" };
+  let titel = "", beschrijving = "";
   try {
-    const naam = [d.voornaam, d.naam].filter(Boolean).join(" ").trim();
     const isMono = /monoblock/i.test(d.systeem || "");
-    let vals, extra = {};
-    const mono = form === "aircocheck" ? parseMono(d) : null;
-    ctx = { d, form, naam, mono, s: null, odoo: null, pogingen: 0 };
+    const mono = ctx.mono = form === "aircocheck" ? parseMono(d) : null;
     if (form === "aircocheck" && mono) {
       const units = (mono.units || []).map((u) => `Monoblock ${u.nr}: ${esc(u.model)} (${esc(u.m2)}, ${esc(u.kw)}) – ${u.actief ? (u.prijs_incl != null ? eur(u.prijs_incl) + " incl. 6 % btw" : eur(u.prijs)) : "<b style=\"color:#B42318\">NIET MOGELIJK: " + esc(u.reden) + "</b>"}`).join("<br>");
       const lines = (mono.lines || []).map((l) => `${esc(l.t)}: <b>${esc(monoRegel(l))}</b>`).join("<br>");
-      const description =
+      beschrijving =
         `<p style="font-size:15px;margin:0 0 6px"><b>AIRCOCHECK MONOBLOCK via smartcooling.be</b> &nbsp; <span style="background:#2471a3;color:#fff;border-radius:10px;padding:2px 10px;font-weight:700">RICHTPRIJS GETOOND</span></p>` +
         block("Klant", [row("Naam", ed(naam)), row("Gemeente", ed(d.gemeente)), row("GSM", ed(d.gsm)), row("E-mail", ed(d.email)), row("Best bereikbaar", "<b>" + ed(d.dagdeel) + "</b>")]) +
         block("Toestellen", [row("Monoblocks", units || "-"), row("Controles", ed(d.mono_checks).replace(/ \| /g, "<br>"))]) +
         block("Offerte (zoals getoond aan de klant)", [row("Regels", lines || "-"), row("Richtprijs", "<b>" + esc(monoTot(mono)) + "</b>" + (mono.totaal_incl != null ? " (= " + eur(mono.totaal_excl) + " excl. btw; toestellen incl. 6 %, extra's excl. btw)" : " (6 % particulier / 21 % bedrijf)")), row("Extra's", ed(d.mono_extras))]) +
         block("Herkomst", [row("Bronpagina", ed(d.bron_pagina)), row("Landingspagina", ed(d.landingspagina)), row("Apparaat / duur", ed(d.apparaat) + " · " + (Number(d.duur_sec) ? Math.round(Number(d.duur_sec) / 60) + " min" : "-"))]);
-      vals = {
-        name: `Aircocheck monoblock - ${naam || "onbekend"} - ${d.gemeente || ""}`.replace(/ - $/, ""),
-        type: "opportunity", contact_name: naam, phone: d.gsm || "", email_from: d.email || "",
-        street: d.straat || "", zip: d.postcode || "", city: d.gemeente || "",
-        description, priority: "2", expected_revenue: Number(mono.totaal_excl) || 0,
-        x_studio_is_monoblock: true, team_id: TEAM_MONOBLOCK, stage_id: STAGE_NIEUW, source_id: WEBSITE_SOURCE_ID,
-      };
-      extra = {}; // x_studio_aircocheck_html bestaat niet in Odoo (31/10/2026)
+      titel = `Aircocheck monoblock - ${naam || "onbekend"} - ${d.gemeente || ""}`.replace(/ - $/, "");
     } else if (form === "aircocheck") {
       const s = score(d); ctx.s = s;
       // Kraskaart (enkel airco met buitenunit): token controleren, deelname vastleggen, interne code
@@ -550,7 +416,7 @@ async function processLead(payload, opts) {
       const tempKleur = /HEET/i.test(s.temp) ? "#c0392b" : /WARM/i.test(s.temp) ? "#d68910" : "#2471a3";
       const ruimtes = (d.ruimtes || "").split(" | ").filter(Boolean).map(esc).join("<br>") || "-";
       const locatie = ed(d.locatie) + (d.locatie === "Bedrijf" ? ` (${ed(d.bedrijf_type)}, ${ed(d.bedrijf_m2)} m², ${ed(d.bedrijf_personen)} pers., apparatuur ${ed(d.bedrijf_apparatuur)})` : "");
-      const description =
+      beschrijving =
         `<p style="font-size:15px;margin:0 0 6px"><b>AIRCOCHECK via smartcooling.be</b> &nbsp; <span style="background:${tempKleur};color:#fff;border-radius:10px;padding:2px 10px;font-weight:700">${ed(s.temp)}</span></p>` +
         block("Klant", [
           row("Naam", ed(naam)), row("Gemeente", ed(d.gemeente)), row("GSM", ed(d.gsm)), row("E-mail", ed(d.email)),
@@ -568,21 +434,12 @@ async function processLead(payload, opts) {
           row("Bronpagina", ed(d.bron_pagina)), row("Landingspagina", ed(d.landingspagina)), row("Gemeentepagina", ed(s.gemeentePagina)),
           row("Apparaat / duur", ed(d.apparaat) + " · " + (s.dur ? Math.round(s.dur / 60) + " min " + (s.dur % 60) + " s" : "-")),
         ]);
-      vals = {
-        name: (ctx.kras && ctx.kras.korting ? `🎟 Kraskaart €${ctx.kras.korting} · ` : "") + `Aircocheck - ${naam || "onbekend"} - ${d.gemeente || ""}`.replace(/ - $/, ""),
-        type: "opportunity", contact_name: naam, phone: d.gsm || "", email_from: d.email || "",
-        street: d.straat || "", zip: d.postcode || "", city: d.gemeente || "",
-        description, priority: s.priority, expected_revenue: bandMid(s.band),
-        x_studio_is_monoblock: isMono, team_id: isMono ? TEAM_MONOBLOCK : TEAM_SALES,
-        stage_id: STAGE_NIEUW, source_id: WEBSITE_SOURCE_ID,
-      };
-      extra = {};
+      titel = (ctx.kras && ctx.kras.korting ? `🎟 Kraskaart €${ctx.kras.korting} · ` : "") + `Aircocheck - ${naam || "onbekend"} - ${d.gemeente || ""}`.replace(/ - $/, "");
       if (ctx.kras && ctx.kras.korting) {
-        extra = { x_kras_korting: ctx.kras.korting, x_kras_code: ctx.kras.code, x_kras_nummer: ctx.kras.nummer };
-        vals.description = `<p style="font-size:15px;margin:0 0 6px"><b>🎟 KRASKAART-ACTIE</b> &nbsp; <span style="background:#C9A227;color:#0A1622;border-radius:10px;padding:2px 10px;font-weight:700">€ ${ed(ctx.kras.korting)} gewonnen</span></p>` +
-          block("Kraskaart (intern – code niet aan de klant geven)", [row("Gewonnen", "<b>€ " + ed(ctx.kras.korting) + "</b>"), row("Code", "<b>" + ed(ctx.kras.code) + "</b>"), row("Deelnemer nr.", ed(ctx.kras.nummer)), row("Geldig tot", ed(ctx.kras.geldig_tot)), row("Eerder deelgenomen", ctx.kras.nieuw ? "nee" : "<b>ja – zelfde code</b>"), row("Toepassen", "Offerte → ⚙ Actie → Kraskaart-korting toepassen (plafond volgens offertebedrag; rest wordt onderhoudstegoed bij de klant)")]) + vals.description;
+        beschrijving = `<p style="font-size:15px;margin:0 0 6px"><b>🎟 KRASKAART-ACTIE</b> &nbsp; <span style="background:#C9A227;color:#0A1622;border-radius:10px;padding:2px 10px;font-weight:700">€ ${ed(ctx.kras.korting)} gewonnen</span></p>` +
+          block("Kraskaart (intern – code niet aan de klant geven)", [row("Gewonnen", "<b>€ " + ed(ctx.kras.korting) + "</b>"), row("Code", "<b>" + ed(ctx.kras.code) + "</b>"), row("Deelnemer nr.", ed(ctx.kras.nummer)), row("Geldig tot", ed(ctx.kras.geldig_tot)), row("Eerder deelgenomen", ctx.kras.nieuw ? "nee" : "<b>ja – zelfde code</b>"), row("Toepassen", "Offerte → ⚙ Actie → Kraskaart-korting toepassen (plafond volgens offertebedrag; rest wordt onderhoudstegoed bij de klant)")]) + beschrijving;
       } else if (ctx.kras && ctx.kras.fout) {
-        vals.description = `<p style="color:#B42318"><b>Kraskaart niet toegekend:</b> ${ed(ctx.kras.fout)}</p>` + vals.description;
+        beschrijving = `<p style="color:#B42318"><b>Kraskaart niet toegekend:</b> ${ed(ctx.kras.fout)}</p>` + beschrijving;
       }
     } else if (form === "kras" && (d.stap === "start" || d.stap === "klaar")) {
       // Kraskaart v3 (14/11): stap 1 = gegevens (kras-start, nieuwe lead), stap 2 = aantal/m²/merk (kras-finish, lead bijwerken)
@@ -592,81 +449,65 @@ async function processLead(payload, opts) {
       const krBlock = block("Kraskaart (intern – code niet aan de klant geven)", [row("Gewonnen", "<b>€ " + ed(kr.korting) + "</b>"), row("Code", "<b>" + ed(kr.code) + "</b>"), row("Deelnemer nr.", ed(kr.nummer)), row("Geldig tot", ed(kr.geldig_tot)), row("Toepassen", "Offerte → ⚙ Actie → Kraskaart-korting toepassen (plafond volgens offertebedrag; rest wordt onderhoudstegoed bij de klant)")]);
       if (d.stap === "start") {
         ctx.kras = Object.assign({ nieuw: true }, kr);
-        vals = {
-          name: `🎟 Kraskaart €${kr.korting} · gegevens - ${naam || "onbekend"} - ${d.postcode || ""}`.replace(/ - $/, ""),
-          type: "opportunity", contact_name: naam, phone: d.gsm || "", email_from: d.email || "", zip: d.postcode || "",
-          description: kop + `<p style="margin:0 0 8px;color:#C2691E"><b>Stap 1/2:</b> klant gaf gegevens en kraste. Vult hij aantal/m² niet aan: gewoon bellen.</p>` +
+        titel = `🎟 Kraskaart €${kr.korting} · gegevens - ${naam || "onbekend"} - ${d.postcode || ""}`.replace(/ - $/, "");
+        beschrijving = kop + `<p style="margin:0 0 8px;color:#C2691E"><b>Stap 1/2:</b> klant gaf gegevens en kraste. Vult hij aantal/m² niet aan: gewoon bellen.</p>` +
             block("Klant", [row("Voornaam", ed(naam)), row("Postcode", ed(d.postcode)), row("GSM", ed(d.gsm)), row("E-mail", ed(d.email))]) + krBlock +
-            block("Herkomst", [row("Bronpagina", ed(d.bron_pagina)), row("UTM", ed(d.utm)), row("Apparaat", ed(d.apparaat))]),
-          priority: "2", x_studio_is_monoblock: false, team_id: TEAM_SALES, stage_id: STAGE_NIEUW, source_id: WEBSITE_SOURCE_ID,
-        };
-        extra = { x_kras_korting: kr.korting, x_kras_code: kr.code, x_kras_nummer: kr.nummer };
+            block("Herkomst", [row("Bronpagina", ed(d.bron_pagina)), row("UTM", ed(d.utm)), row("Apparaat", ed(d.apparaat))]);
       } else {
-        vals = { __krasUpdate: kr.code,
-          nameSuffix: aantalTxt,
-          descTop: `<p style="font-size:15px;margin:0 0 6px"><b>✅ Stap 2/2 aangevuld</b></p>` +
-            block("Wat wil de klant?", [row("Aantal airco's", "<b>" + ed(aantalTxt) + "</b>"), row("Grootte per ruimte", d.aantal === "meer" ? "niet gevraagd (meer dan 3) – bellen" : ed(d.ruimtes_m2).replace(/\n/g, "<br>")), row("Voorkeur merk", ed(d.merk || "geen antwoord"))]),
-        };
-        extra = {};
+        beschrijving = `<p style="font-size:15px;margin:0 0 6px"><b>✅ Stap 2/2 aangevuld</b></p>` +
+            block("Wat wil de klant?", [row("Aantal airco's", "<b>" + ed(aantalTxt) + "</b>"), row("Grootte per ruimte", d.aantal === "meer" ? "niet gevraagd (meer dan 3) – bellen" : ed(d.ruimtes_m2).replace(/\n/g, "<br>")), row("Voorkeur merk", ed(d.merk || "geen antwoord"))]);
       }
     } else if (form === "kras") {
       // Kraskaart-actie (/kras/): korting + unieke code, toegekend door kras-claim.js
-      const description =
+      beschrijving =
         `<p style="font-size:15px;margin:0 0 6px"><b>KRASKAART-ACTIE via smartcooling.be</b> &nbsp; <span style="background:#C9A227;color:#0A1622;border-radius:10px;padding:2px 10px;font-weight:700">€ ${ed(d.korting)} KORTING</span></p>` +
         block("Kraskaart", [row("Gewonnen korting", "<b>€ " + ed(d.korting) + " extra korting</b> (op offerte, niet cumuleerbaar)"), row("Code", "<b style=\"font-size:16px\">" + ed(d.code) + "</b>"), row("Geldig tot", ed(d.geldig_tot)), row("Deelnemer nr.", ed(d.nummer))]) +
         block("Klant", [row("Naam", ed(naam)), row("Gemeente", ed([d.postcode, d.gemeente].filter(Boolean).join(" "))), row("GSM", ed(d.gsm)), row("E-mail", ed(d.email))]) +
         block("Interesse", [row("Wat zoekt de klant", ed(d.interesse)), row("Wanneer", ed(d.wanneer))]) +
         block("Herkomst", [row("Bronpagina", ed(d.bron_pagina)), row("UTM", ed(d.utm))]);
-      vals = {
-        name: `Kraskaart €${d.korting || "?"} - ${naam || "onbekend"} - ${d.gemeente || ""}`.replace(/ - $/, ""),
-        type: "opportunity", contact_name: naam, phone: d.gsm || "", email_from: d.email || "",
-        zip: d.postcode || "", city: d.gemeente || "",
-        description, x_studio_is_monoblock: isMono, team_id: TEAM_SALES,
-        stage_id: STAGE_NIEUW, source_id: WEBSITE_SOURCE_ID,
-      };
-      extra = {};
+      titel = `Kraskaart €${d.korting || "?"} - ${naam || "onbekend"} - ${d.gemeente || ""}`.replace(/ - $/, "");
     } else {
       const straat = [d.straat, d.huisnr].filter(Boolean).join(" ").trim();
       const ruimte = Array.isArray(d.ruimte) ? d.ruimte.join(", ") : (d.ruimte || "");
-      vals = {
-        name: `Website aanvraag - ${naam || "onbekend"}`, type: "opportunity", contact_name: naam,
-        phone: d.telefoon || "", email_from: d.email || "", street: straat, zip: d.postcode || "", city: d.gemeente || "",
-        description: `<p style="font-size:15px;margin:0 0 6px"><b>${isMetaLead(d) ? "AANVRAAG via META-advertentie (Facebook / Instagram)" : "AANVRAAG via smartcooling.be (website)"}</b></p>` +
+      titel = `Website aanvraag - ${naam || "onbekend"}`;
+      beschrijving = `<p style="font-size:15px;margin:0 0 6px"><b>${isMetaLead(d) ? "AANVRAAG via META-advertentie (Facebook / Instagram)" : "AANVRAAG via smartcooling.be (website)"}</b></p>` +
           block("Klant", [row("Naam", ed(naam)), row("Adres", ed([straat, d.postcode, d.gemeente].filter(Boolean).join(", "))), row("Telefoon", ed(d.telefoon)), row("E-mail", ed(d.email)), row("Gewenst belmoment", "<b>" + ed(d.belmoment) + "</b>")]) +
           block("Aanvraag", [row("Type", "<b>" + ed(d.systeem) + "</b>"), row("Aantal airco('s)", ed(d.aantal)), ...(d.ruimtes_m2 ? [row("Grootte per ruimte", ed(d.ruimtes_m2).replace(/\n/g, "<br>"))] : []), row("Type ruimte", ed(ruimte)), row("Gewenste plaatsing", ed(d.plaatsingsdatum)), row("Bericht", ed(d.bericht).replace(/\n/g, "<br>"))]) +
-          block("Herkomst", [row("Bronpagina", ed(d.bron_pagina))]),
-        x_studio_is_monoblock: isMono, team_id: isMono ? TEAM_MONOBLOCK : TEAM_SALES,
-        stage_id: STAGE_NIEUW, source_id: WEBSITE_SOURCE_ID,
-      };
+          block("Herkomst", [row("Bronpagina", ed(d.bron_pagina))]);
     }
 
-    ctx.titel = d.lead_titel || vals.name || ""; ctx.beschrijving = vals.description || vals.descTop || ""; // voor AFP: zelfde titel en beschrijving als Odoo
-    // Odoo: meerdere pogingen (Odoo Online kan traag opstarten); rijafstand parallel
-    const afstP = withTimeout(afstand(d), 8000, "Afstand").catch((e) => { console.warn("afstand niet berekend:", e.message); return null; });
-    let res = null, lastErr = "";
-    for (let i = 0; i < opts.attempts; i++) {
-      ctx.pogingen = i + 1;
-      try { res = await withTimeout(vals.__krasUpdate ? updateKrasLead(vals) : pushToOdoo(vals, extra, mono, naam), opts.odooTimeout, "Odoo"); break; }
-      catch (e) { lastErr = e.message; console.error("Odoo poging " + (i + 1) + "/" + opts.attempts + " mislukt:", e.message); if (i < opts.attempts - 1) await sleep(opts.waitMs[Math.min(i, opts.waitMs.length - 1)]); }
-    }
-    ctx.odoo = res || { error: lastErr + " (" + opts.attempts + " pogingen)" };
-    ctx.afstand = await afstP; ctx.eerder = res && res.eerder;
-  } catch (e) {
-    console.error("processLead error:", e);
-    if (ctx) ctx.odoo = { error: "fout in de functie: " + e.message };
-  }
-  // Zelfde klant (e-mail of gsm) al een aanvraag in de laatste 24 u? Dan geen tweede adviesrapport naar de klant (Ekrem 22/11/2026).
-  if (ctx && ctx.eerder && ctx.eerder.ts && Date.now() - ctx.eerder.ts < 24 * 3600 * 1000) ctx.rapportOvergeslagen = true;
-  if (ctx) { try { await sendLeadMail(ctx); } catch (e) { console.error("lead-mail failed:", e.message); } }
-  if (ctx && ctx.rapportOvergeslagen) console.log("klantrapport: overgeslagen – klant vroeg al aan in de laatste 24 u (lead #" + ctx.eerder.id + ")");
-  else if (ctx && ctx.form !== 'kras') { try { console.log('klantrapport: ' + JSON.stringify(await sendKlantRapport(ctx, { mailFrom: MAIL_FROM(), mailTo: MAIL_TO() }))); } catch (e) { console.error('klantrapport failed: ' + e.message); } }
-  if (ctx && ctx.kras && ctx.kras.korting && ctx.kras.nieuw) { try { await sendKrasKlantMail(ctx); console.log("kras klantmail verstuurd"); } catch (e) { console.error("kras klantmail fout:", e.message); } }
-  // AFP pas NA Odoo en de mails: een fout of traagheid bij AFP raakt die nooit. opts.afp === false: de aanroeper doet AFP zelf (Meta).
-  let afpRes = null;
-  if (ctx && afp && opts.afp !== false && afp.ingesteld()) {
-    try { afpRes = await afp.stuurWebsiteLead(payload, { titel: ctx.titel, beschrijving: ctx.beschrijving, attempts: opts.afpAttempts || 3, timeoutMs: opts.afpTimeout || 10000, waitMs: opts.afpWaitMs || (process.env.FAST_TEST ? [50, 50] : [2000, 5000]), deadline: opts.afpDeadline || 0, score }); }
-    catch (e) { console.error("AFP fout (Odoo/mail niet geraakt):", e.message); }
-  }
-  return { odoo: ctx && ctx.odoo, pogingen: ctx && ctx.pogingen, ...(afpRes ? { afp: afpRes } : {}), ...(opts.afp === false && ctx ? { beschrijving: ctx.beschrijving } : {}) };
+  } catch (e) { console.error("lead lezen:", e); } // de aanvraag gaat toch door: AircoFlowPro en de mail krijgen dan de gewone velden
+  ctx.titel = d.lead_titel || titel; ctx.beschrijving = beschrijving;
+  return ctx;
 }
-module.exports = { processLead, score, withTimeout };
+
+// De twee mails: lead-mail naar kantoor en adviesrapport naar de klant. Vooraf ctx.afp invullen (antwoord van lib/afp.js). Gooit nooit.
+// opts.geheugen = opslag voor lib/geheugen.js (zonder opslag: geen "opnieuw ingevuld"), opts.afstandMs = max. wachten op de rijafstand.
+async function verstuurMails(ctx, opts) {
+  opts = opts || {};
+  const [km, eerder] = await Promise.all([
+    withTimeout(afstand(ctx.d), opts.afstandMs || 8000, "Afstand").catch((e) => { console.warn("afstand niet berekend:", e.message); return null; }),
+    geheugen.onthoud(opts.geheugen, ctx.d, ctx.op),
+  ]);
+  ctx.afstand = km; ctx.eerder = eerder;
+  // Zelfde klant (e-mail of gsm) al een aanvraag in de laatste 24 u? Dan geen tweede adviesrapport naar de klant (Ekrem 22/11/2026).
+  if (eerder && Date.now() - eerder.ts < 24 * 3600 * 1000) ctx.rapportOvergeslagen = true;
+  try { await sendLeadMail(ctx); } catch (e) { console.error("lead-mail failed:", e.message); }
+  if (ctx.rapportOvergeslagen) console.log("klantrapport: overgeslagen – klant vroeg al aan in de laatste 24 u");
+  else if (ctx.form !== 'kras') { try { console.log('klantrapport: ' + JSON.stringify(await sendKlantRapport(ctx, { mailFrom: MAIL_FROM(), mailTo: MAIL_TO() }))); } catch (e) { console.error('klantrapport failed: ' + e.message); } }
+  if (ctx.kras && ctx.kras.korting && ctx.kras.nieuw) { try { await sendKrasKlantMail(ctx); console.log("kras klantmail verstuurd"); } catch (e) { console.error("kras klantmail fout:", e.message); } }
+}
+
+// Verwerkt één website-inzending: AircoFlowPro (met pogingen), daarna de mails. Gooit nooit.
+// opts: attempts, afpTimeout, waitMs, afpDeadline (tijdstip waarna AircoFlowPro niets nieuws meer start), afstandMs, geheugen, krasStore
+async function processLead(payload, opts) {
+  opts = Object.assign({ attempts: 4, afpTimeout: 15000, waitMs: [5000, 30000, 120000], afpDeadline: 0 }, opts || {});
+  if (!FORMULIEREN.includes(payload.form_name || "offerte")) return { ignored: true };
+  const ctx = await maakLead(payload, opts);
+  ctx.afp = await afp.stuurWebsiteLead(payload, { titel: ctx.titel, beschrijving: ctx.beschrijving, attempts: opts.attempts, timeoutMs: opts.afpTimeout, waitMs: opts.waitMs, deadline: opts.afpDeadline, score });
+  // Eerste poging en toch "bestond": geen dubbele inzending, maar een klant met een open kaart (de aanvraag staat er dan bij).
+  ctx.alBekend = Boolean(ctx.afp.ok && ctx.afp.bestond && ctx.afp.pogingen === 1 && ctx.afp.kaart_id);
+  await verstuurMails(ctx, opts);
+  return { afp: ctx.afp };
+}
+module.exports = { processLead, maakLead, verstuurMails, score, withTimeout };
