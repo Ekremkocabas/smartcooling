@@ -57,3 +57,4 @@
 .ond .sec.dark{background:var(--ink);padding:48px 0;margin:24px 0}
 .ond .sec.alt{background:none}
 .let li:before{background:#FFE3D1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B93A12' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 6.5v7M12 17.5v.1'/%3E%3C/svg%3E")!important}
+.ond .hero-media img[src*="pelt-me-buiten"]{object-position:50% 100%}
