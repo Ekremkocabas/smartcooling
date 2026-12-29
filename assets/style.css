@@ -889,73 +889,29 @@ header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
 .tp .mbrand .ml-gree{height:19px}.tp .mbrand .ml-nuova,.tp .mbrand .ml-tosot{height:14px}
 .stage .stl .ml-gree{height:20px}
 
-/* ===== KNOP: begin ("Gratis advies": overal dezelfde zwevende airco) =====
-   Alles schaalt mee met font-size. Maten: .adv (kop), .adv.lg (hero), .adv.bar (onderbalk gsm). */
-.adv{--o:#FF7A1A;--o2:#E85400;--b:#2C9FD8;--t:9s;
-  position:relative;display:inline-block;font:800 1rem/1 Archivo,system-ui,sans-serif;color:#0A1622;
-  text-decoration:none!important;white-space:nowrap;padding-bottom:.95em;-webkit-tap-highlight-color:transparent}
-.adv.lg{font-size:1.28rem}
-.adv-z{display:block;animation:advZweef 4.6s ease-in-out infinite}
-.adv-u{position:relative;z-index:1;display:block;padding:.2em .2em .62em;border-radius:.9em .9em 1.2em 1.2em;
-  background:linear-gradient(180deg,var(--o),var(--o2));
-  box-shadow:0 .5em 1.1em -.3em rgba(232,84,0,.5),0 .15em .35em rgba(10,22,34,.14);
-  transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
-.adv-p{display:flex;align-items:center;justify-content:center;gap:.55em;background:#fff;
-  padding:.45em 1em .45em .5em;border-radius:.72em .72em .5em .5em}
-/* blaasmond met klep */
-.adv-k{position:absolute;left:14%;right:14%;bottom:.2em;height:.2em;border-radius:1em;background:#fff;
-  transform-origin:50% 0;animation:advKlep 4.6s ease-in-out infinite}
-/* icoon: zon wordt sneeuwvlok */
-.adv-i{position:relative;flex:none;width:1.75em;height:1.75em}
-.adv-i svg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;padding:.27em;box-sizing:border-box;
-  fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.adv-i .zon{background:var(--o2);animation:advZon var(--t) ease-in-out infinite}
-.adv-i .vlok{background:var(--b);opacity:0;animation:advVlok var(--t) ease-in-out infinite}
-/* luchtstroom */
-.adv-w{position:absolute;z-index:0;left:50%;width:7.2em;margin-left:-3.6em;bottom:-.1em;height:1.2em;
-  fill:none;stroke:var(--o);stroke-width:3;stroke-linecap:round;transform-origin:50% 0;transition:transform .25s;
-  animation:advKleur var(--t) ease-in-out infinite}
-.adv-w path{stroke-dasharray:15 9;animation:advBlaas 1.9s linear infinite}
-.adv-w path:nth-child(2){animation-delay:-.8s}.adv-w path:nth-child(3){animation-delay:-1.5s}
-.adv-w path:nth-child(4){animation-delay:-.35s}.adv-w path:nth-child(5){animation-delay:-1.15s}
-/* hover, focus, klik */
-@media(hover:hover){
-  .adv:hover .adv-u{transform:translateY(-.12em) rotate(-1.5deg) scale(1.05);box-shadow:0 .8em 1.5em -.3em rgba(232,84,0,.62),0 .15em .35em rgba(10,22,34,.14)}
-  .adv:hover .adv-w{transform:scale(1.12,1.5)}
-}
-.adv:focus-visible{outline:none}
-.adv:focus-visible .adv-u{outline:3px solid #0A1622;outline-offset:3px}
-.adv:active .adv-u{transform:scale(.96)}
-/* onderbalk gsm: icoon boven tekst, zoals Bellen en WhatsApp */
-.adv.bar{font-size:.78rem;padding-bottom:.7em}
-.adv.bar .adv-p{flex-direction:column;gap:.25em;padding:.3em .55em .35em}
-.adv.bar .adv-i{width:1.6em;height:1.6em}
-.adv.bar .adv-w{width:5.4em;margin-left:-2.7em;height:.9em;bottom:-.05em}
-@keyframes advZweef{0%,100%{transform:translateY(.1em) rotate(-.7deg)}50%{transform:translateY(-.2em) rotate(.7deg)}}
-@keyframes advKlep{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.5)}}
-@keyframes advZon{0%,42%{opacity:1;transform:rotate(0) scale(1)}50%,92%{opacity:0;transform:rotate(120deg) scale(.5)}100%{opacity:1;transform:rotate(0) scale(1)}}
-@keyframes advVlok{0%,42%{opacity:0;transform:rotate(-120deg) scale(.5)}50%,92%{opacity:1;transform:rotate(0) scale(1)}100%{opacity:0;transform:rotate(-120deg) scale(.5)}}
-@keyframes advKleur{0%,42%,100%{stroke:var(--o)}50%,92%{stroke:var(--b)}}
-@keyframes advBlaas{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:reduce){
-  .adv-z,.adv-k,.adv-i svg,.adv-w,.adv-w path{animation:none}
-  .adv-w path{stroke-dasharray:none}.adv-u,.adv-w{transition:none}
-}
+/* ===== KNOP "Gratis advies": loopt vol met donkerblauw en drukt zichzelf dan even in. Maten: .gv, .gv.lg, .gv.bar ===== */
+.gv{--c:#12304A;position:relative;display:inline-flex;align-items:center;justify-content:center;padding:13px 20px;border-radius:12px;background:#fff;border:3px solid var(--c);color:#0A1622!important;font:800 1rem/1 Archivo,system-ui,sans-serif;white-space:nowrap;text-decoration:none!important;-webkit-tap-highlight-color:transparent;animation:gvDruk 4s infinite}
+.gv::after{content:"Gratis advies";content:"Gratis advies"/"";position:absolute;inset:-1px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--c);color:#fff;clip-path:inset(0 100% 0 0);animation:gvVul 4s cubic-bezier(.5,0,.2,1) infinite}
+.gv.lg{padding:19px 32px;font-size:1.2rem;border-radius:14px}.gv.lg::after{border-radius:11px}
+.gv:focus-visible{outline:3px solid #1E8FC6;outline-offset:3px}
+@media(hover:hover){.gv:hover::after,a:hover>.gv::after{animation:none;clip-path:inset(0)}}
+.gv:active{animation:none;transform:scale(.94)}
+@keyframes gvDruk{0%,46%,58%,100%{transform:scale(1)}51%{transform:scale(.94)}}
+@keyframes gvVul{0%,8%{clip-path:inset(0 100% 0 0)}44%,78%{clip-path:inset(0)}100%{clip-path:inset(0 0 0 100%)}}
+@media(prefers-reduced-motion:reduce){.gv,.gv::after{animation:none}}
 /* ===== KNOP: einde ===== */
-/* inpassing op de site */
-.adv,.adv-p{color:#0A1622!important}
-.acts:has(.adv),.badge-row:has(.adv){align-items:center}
-.acts:has(.adv)>.btn,.badge-row:has(.adv)>.btn{margin-bottom:1.1em}
-.hdr .adv{flex:none}
-.mbar:has(.adv){background:var(--white);gap:0}
-.mbar a.adv{background:var(--white);display:block;padding:5px 4px .7em}
-.pinfo .acts>.adv{flex:1 1 100%;text-align:center}
-.acheck:has(.adv){display:flex;flex-direction:column-reverse;align-items:flex-start;gap:12px;padding-bottom:10px}
-.acheck b.adv{display:inline-block}.acheck .adv span{font-size:inherit;color:inherit}
-@media(hover:hover){a:hover>.adv .adv-u{transform:translateY(-.12em) rotate(-1.5deg) scale(1.05)}a:hover>.adv .adv-w{transform:scale(1.12,1.5)}}
-@media(max-width:959px){.hdr .adv{margin-left:auto;font-size:.92rem}}
-@media(min-width:960px) and (max-width:1080px){.hdr .adv{font-size:.88rem}}
-@media(max-width:360px){.adv.bar{font-size:.74rem}.hdr .adv{font-size:.86rem}}
+/* inpassing op de site; op donkere vlakken een lichtere tint met witte rand */
+.sec.dark .gv,.cta-band .gv,.offband .gv,.hero:not(.hero-c) .gv{--c:#24557D;border-color:#fff}
+.acts:has(.gv),.badge-row:has(.gv){align-items:center}
+.hdr .gv{flex:none}
+.mbar:has(.gv){background:var(--white);gap:0}
+.mbar a.gv{display:flex;margin:8px 6px;padding:4px 2px;font-size:.84rem;background:#fff;border-radius:11px}.mbar a.gv::after{border-radius:8px}
+.pinfo .acts>.gv{flex:1 1 100%}
+.acheck:has(.gv){display:flex;flex-direction:column-reverse;align-items:flex-start;gap:12px;padding-bottom:14px}
+.acheck b.gv{display:inline-flex}
+@media(max-width:959px){.hdr .gv{margin-left:auto;padding:12px 14px;font-size:.92rem}}
+@media(min-width:960px) and (max-width:1080px){.hdr .gv{padding:12px 14px;font-size:.92rem}}
+@media(max-width:360px){.mbar a.gv{margin:8px 4px;font-size:.76rem}.hdr .gv{padding:11px 10px;font-size:.86rem}}
 
 /* Monoblock: lichte bovenkant zoals de startpagina */
 .mono-h .kicker{color:var(--link);font-weight:700;margin:0 0 10px}
