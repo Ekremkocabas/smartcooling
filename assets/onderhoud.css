@@ -4,7 +4,7 @@
 .ond .start p{margin:0}
 .ond .start .ic{flex:none;width:52px;height:52px;border-radius:14px}
 .ond .kort .k3{order:0}
-.ond .kort .wie{display:block;font-weight:700;font-size:.92rem;margin:12px 0 0;color:color-mix(in srgb,var(--kl) 72%,#0A1622)}
+.ond .kort .wie{display:inline-block;margin:0 0 12px;padding:8px 14px;border-radius:10px;font:800 1rem/1.2 var(--fd);color:#fff;background:color-mix(in srgb,var(--kl) 78%,#0A1622)}
 /* keuze: hoe vaak groot onderhoud */
 .gv{position:relative;border-radius:28px;padding:24px;color:#fff;background:linear-gradient(140deg,#1A86BF,#0F4A73 55%,#0c2c45);box-shadow:0 24px 54px rgba(13,60,96,.28)}
 .gv>input{position:absolute;opacity:0;width:1px;height:1px}
