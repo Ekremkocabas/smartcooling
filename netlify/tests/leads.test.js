@@ -24,6 +24,7 @@ global.fetch = async (url, init) => {
     if (typeof afpStand === "number") return new Response("{}", { status: afpStand });
     const oud = kaarten.get(b.externe_id) || [...kaarten.values()].find((k) => k.body.telefoon.slice(-8) === b.telefoon.slice(-8));
     if (!kaarten.has(b.externe_id)) kaarten.set(b.externe_id, { id: oud ? oud.id : "kaart" + (kaarten.size + 1), body: b });
+    if (afpStand === "gewonnen") return Response.json({ ok: true, kaart_id: "nieuw-" + b.externe_id.replace(/\W/g, ""), nieuw: true, bestond: false, bestaande_klant: true });
     return Response.json({ ok: true, kaart_id: kaarten.get(b.externe_id).id, nieuw: !oud, bestond: Boolean(oud) });
   }
   if (u.startsWith("https://api.brevo.com/")) { const m = { naar: b.to[0].email, onderwerp: b.subject, html: b.htmlContent }; mails.push(m); log.push("mail " + m.naar); return Response.json({ messageId: "nep" }); }
@@ -90,11 +91,32 @@ test("website: zelfde klant opnieuw (ander formaat van het nummer) → bel dring
   assert.doesNotMatch(kantoor()[4].onderwerp, /OPNIEUW/, "andere klant");
 });
 
-test("website: klant met een open kaart die de site niet kent → BESTAANDE KLANT", async () => {
+test("website: klant met een kaart die de site niet kent → BESTAANDE KLANT", async () => {
   kaarten.set("handmatig", { id: "kaart9", body: { telefoon: "0470 00 00 01" } });
   await web(WEB("w1"));
   assert.match(kantoor()[0].onderwerp, /^🔁 BESTAANDE KLANT VROEG OPNIEUW – BEL DRINGEND/);
   assert.ok(kantoor()[0].html.includes("/leads/kaart/kaart9"));
+  assert.match(kantoor()[0].html, /had al een kaart in AircoFlowPro\. De nieuwe aanvraag staat erbij/);
+  assert.doesNotMatch(kantoor()[0].html, /open kaart|nieuwe kaart in Nieuwe lead/, "of de kaart open is, zegt het antwoord niet");
+});
+
+test("bekende klant met een afgesloten kaart (nieuw + bestaande_klant) → mail wijst naar de nieuwe kaart, website en Meta", async () => {
+  afpStand = "gewonnen";
+  await web(WEB("w1"));
+  metaLeads = [META("7")]; await sync();
+  assert.equal(kantoor().length, 2);
+  for (const [i, kaart] of ["nieuw-webw1", "nieuw-meta7"].entries()) {
+    const m = kantoor()[i];
+    assert.match(m.onderwerp, /^🔁 BESTAANDE KLANT VROEG OPNIEUW – BEL DRINGEND/);
+    assert.match(m.html, /De aanvraag staat als nieuwe kaart in Nieuwe lead/);
+    assert.doesNotMatch(m.html, /staat erbij|open kaart/);
+    assert.ok(m.html.includes("/leads/kaart/" + kaart));
+  }
+});
+
+test("nieuwe klant → geen BESTAANDE KLANT in de mail", async () => {
+  await web(WEB("w1"));
+  assert.doesNotMatch(kantoor()[0].onderwerp + kantoor()[0].html, /BESTAANDE KLANT/);
 });
 
 test("geheugen: niets leesbaar in de opslag, stuk of zonder opslag geen fout, ouder dan 2 jaar weg", async () => {

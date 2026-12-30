@@ -268,7 +268,7 @@ function leadMailHtml(ctx) {
 <div style="font-size:24px;font-weight:bold;color:#0A1622;margin:6px 0 10px">${esc(naam || "Onbekend")}${d.gemeente ? ` <span style="font-weight:normal;color:#5B6F80">· ${esc(d.gemeente)}</span>` : ""}</div>
 <span style="display:inline-block;background:${tempKleur};color:#fff;border-radius:14px;padding:5px 14px;font-size:13px;font-weight:bold">${esc(temp)}</span> <span style="display:inline-block;background:${isMonoSys ? "#C2691E" : "#1B6FB3"};color:#fff;border-radius:14px;padding:5px 14px;font-size:13px;font-weight:bold">${esc(typeLabel)}</span> <span style="font-size:12px;color:#5B6F80">via ${esc(bronLabel)}</span></td></tr>
 ${actionsHtml(d, naam)}
-${ctx.eerder ? `<tr><td style="padding:12px 28px 0"><div style="background:#FDECEC;border-left:6px solid #C0392B;border-radius:6px;padding:12px 14px;font-size:14px;color:#0A1622"><div style="font-size:18px;font-weight:bold;color:#C0392B;margin-bottom:4px">&#128222; OPNIEUW INGEVULD &ndash; BEL DRINGEND</div>Deze klant vulde al eerder in op <b>${esc(ctx.eerder.datum)}${ctx.eerder.uur ? " om " + esc(ctx.eerder.uur) : ""}</b>${ctx.eerder.aantal > 1 ? ` (al <b>${ctx.eerder.aantal}×</b> eerder)` : ""} en heeft nog interesse.${ctx.rapportOvergeslagen ? `<br><span style="font-size:13px;color:#5B6F80">Adviesrapport niet opnieuw naar de klant gestuurd (al een aanvraag in de laatste 24 u).</span>` : ""}</div></td></tr>` : ctx.alBekend ? `<tr><td style="padding:12px 28px 0"><div style="background:#FDECEC;border-left:6px solid #C0392B;border-radius:6px;padding:12px 14px;font-size:14px;color:#0A1622"><div style="font-size:18px;font-weight:bold;color:#C0392B;margin-bottom:4px">&#128222; BESTAANDE KLANT VROEG OPNIEUW &ndash; BEL DRINGEND</div>Deze klant had al een open kaart in AircoFlowPro. De nieuwe aanvraag staat erbij.</div></td></tr>` : ""}
+${ctx.eerder ? `<tr><td style="padding:12px 28px 0"><div style="background:#FDECEC;border-left:6px solid #C0392B;border-radius:6px;padding:12px 14px;font-size:14px;color:#0A1622"><div style="font-size:18px;font-weight:bold;color:#C0392B;margin-bottom:4px">&#128222; OPNIEUW INGEVULD &ndash; BEL DRINGEND</div>Deze klant vulde al eerder in op <b>${esc(ctx.eerder.datum)}${ctx.eerder.uur ? " om " + esc(ctx.eerder.uur) : ""}</b>${ctx.eerder.aantal > 1 ? ` (al <b>${ctx.eerder.aantal}×</b> eerder)` : ""} en heeft nog interesse.${ctx.rapportOvergeslagen ? `<br><span style="font-size:13px;color:#5B6F80">Adviesrapport niet opnieuw naar de klant gestuurd (al een aanvraag in de laatste 24 u).</span>` : ""}</div></td></tr>` : ctx.alBekend ? `<tr><td style="padding:12px 28px 0"><div style="background:#FDECEC;border-left:6px solid #C0392B;border-radius:6px;padding:12px 14px;font-size:14px;color:#0A1622"><div style="font-size:18px;font-weight:bold;color:#C0392B;margin-bottom:4px">&#128222; BESTAANDE KLANT VROEG OPNIEUW &ndash; BEL DRINGEND</div>${ctx.alBekend === "nieuwe kaart" ? "Deze klant stond al in AircoFlowPro. De aanvraag staat als nieuwe kaart in Nieuwe lead." : "Deze klant had al een kaart in AircoFlowPro. De nieuwe aanvraag staat erbij."}</div></td></tr>` : ""}
 ${nextStep(ctx) ? `<tr><td style="padding:12px 28px 0"><div style="background:#E8F1FA;border-left:4px solid #1B6FB3;border-radius:6px;padding:10px 14px;font-size:14px;color:#0A1622">&#10148; <b>Volgende stap:</b> ${nextStep(ctx)}</div></td></tr>` : ""}
 ${mblock("Klant", klant)}
 ${mblock("Aanvraag", aanvraag)}
@@ -490,6 +490,8 @@ async function verstuurMails(ctx, opts) {
     geheugen.onthoud(opts.geheugen, ctx.d, ctx.op),
   ]);
   ctx.afstand = km; ctx.eerder = eerder;
+  // Bekende klant van wie de vorige kaart al op Gewonnen of Verloren staat: AircoFlowPro maakte een nieuwe kaart.
+  if (ctx.afp && ctx.afp.ok && ctx.afp.nieuw && ctx.afp.bestaandeKlant) ctx.alBekend = "nieuwe kaart";
   // Zelfde klant (e-mail of gsm) al een aanvraag in de laatste 24 u? Dan geen tweede adviesrapport naar de klant (Ekrem 22/11/2026).
   if (eerder && Date.now() - eerder.ts < 24 * 3600 * 1000) ctx.rapportOvergeslagen = true;
   try { await sendLeadMail(ctx); } catch (e) { console.error("lead-mail failed:", e.message); }
@@ -505,8 +507,8 @@ async function processLead(payload, opts) {
   if (!FORMULIEREN.includes(payload.form_name || "offerte")) return { ignored: true };
   const ctx = await maakLead(payload, opts);
   ctx.afp = await afp.stuurWebsiteLead(payload, { titel: ctx.titel, beschrijving: ctx.beschrijving, attempts: opts.attempts, timeoutMs: opts.afpTimeout, waitMs: opts.waitMs, deadline: opts.afpDeadline, score });
-  // Eerste poging en toch "bestond": geen dubbele inzending, maar een klant met een open kaart (de aanvraag staat er dan bij).
-  ctx.alBekend = Boolean(ctx.afp.ok && ctx.afp.bestond && ctx.afp.pogingen === 1 && ctx.afp.kaart_id);
+  // Eerste poging en toch "bestond": geen dubbele inzending, maar een klant die al een kaart had (de aanvraag staat er dan bij).
+  if (ctx.afp.ok && ctx.afp.bestond && ctx.afp.pogingen === 1 && ctx.afp.kaart_id) ctx.alBekend = "zelfde kaart";
   await verstuurMails(ctx, opts);
   return { afp: ctx.afp };
 }

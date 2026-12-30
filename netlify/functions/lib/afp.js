@@ -1,6 +1,6 @@
 // netlify/functions/lib/afp.js  (v2, 29/12/2026: AircoFlowPro is de enige bestemming van de leads, Odoo is eruit)
 // Stuurt een aanvraag (website-formulier of Meta-leadformulier) naar de lead-webhook van AircoFlowPro (AFP).
-// Elke functie hier vangt zelf alles op en geeft een resultaat terug (gooit nooit): {ok, kaart_id, nieuw, bestond, pogingen} of {ok: false, fout}
+// Elke functie hier vangt zelf alles op en geeft een resultaat terug (gooit nooit): {ok, kaart_id, nieuw, bestond, bestaandeKlant, pogingen} of {ok: false, fout}
 // of {overgeslagen}. Lukt het niet, dan meldt de lead-mail dat (lib/lead.js) en probeert meta-leads-sync het de volgende run opnieuw.
 //
 // Netlify environment variables (in de Netlify-UI, NOOIT in dit bestand):
@@ -11,6 +11,7 @@
 //
 // Dubbels: externe_id = "web:<id van de Netlify-inzending>" of "meta:<Meta lead-ID>". AFP maakt voor een id dat het al kent
 // nooit een tweede kaart (antwoord {bestond: true}). Een bestaande klant met een open kaart krijgt ook geen tweede kaart.
+// Staat de kaart van die klant al op Gewonnen of Verloren, dan komt er (vanaf de AFP-versie die "bestaande_klant" meegeeft) een nieuwe kaart: {nieuw: true, bestaande_klant: true}.
 // AFP stuurt nooit een mail naar de klant.
 // AFP weigert een aanvraag met een ongeldig e-mailadres of een te lange naam (422): netjes() vangt dat op, de rest staat in de Notities.
 
@@ -189,7 +190,7 @@ async function stuur(body, opts) {
       if (r.ok) {
         let j = {}; try { j = JSON.parse(tekst); } catch (e) { j = {}; }
         console.log(`AFP: ${body.externe_id} → ${j.nieuw ? "nieuwe kaart" : j.bestond ? "al aanwezig (geen tweede kaart)" : "ontvangen"} (poging ${i + 1})`);
-        return { ok: true, status, kaart_id: j.kaart_id || null, nieuw: Boolean(j.nieuw), bestond: Boolean(j.bestond), pogingen: i + 1 };
+        return { ok: true, status, kaart_id: j.kaart_id || null, nieuw: Boolean(j.nieuw), bestond: Boolean(j.bestond), bestaandeKlant: Boolean(j.bestaande_klant), pogingen: i + 1 };
       }
       laatste = `HTTP ${status}: ${tekst.replace(/\s+/g, " ").slice(0, 200)}`;
       if (status === 429) { const ra = Number(r.headers.get("retry-after")) || 0; if (ra) wacht = Math.min(Math.max(wacht, ra * 1000), opts.maxWachtMs || MAX_WACHT); } // nooit langer wachten dan MAX_WACHT, wat het antwoord ook zegt
