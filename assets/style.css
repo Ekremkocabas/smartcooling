@@ -144,6 +144,17 @@ ul,ol{padding-left:1.25em}
 .ftr h4{color:#fff;margin-bottom:.6em;font-size:1rem}
 .ftr ul{list-style:none;padding:0;margin:0}
 .ftr li{margin:6px 0}
+.ftr .buurt{background:none;border:0;border-radius:0;margin:0;padding:0}
+.ftr .buurt summary{display:flex;align-items:center;gap:10px;width:fit-content;min-height:44px;margin:-13.5px 0 0;padding:0;cursor:pointer;list-style:none;color:#fff}
+.ftr .buurt summary::-webkit-details-marker{display:none}
+.ftr .buurt summary::before{content:none}
+.ftr .buurt summary h4{margin:0}
+.ftr .buurt summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 0 0;border:solid var(--ice);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.ftr .buurt[open] summary::after{margin-top:4px;transform:rotate(-135deg)}
+.ftr .buurt summary:hover h4{text-decoration:underline;text-underline-offset:4px}
+.ftr .buurt ul{padding:0}
+.ftr .buurt li:first-child{margin-top:0}
+@media(prefers-reduced-motion:reduce){.ftr .buurt summary::after{transition:none}}
 .ftr .btm{border-top:1px solid rgba(255,255,255,.12);margin-top:36px;padding-top:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.82rem;color:rgba(255,255,255,.6)}
 .ftr .logo img{height:32px;width:auto;margin-bottom:14px}
 /* sticky mobile bar */
