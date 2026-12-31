@@ -895,3 +895,16 @@ header .wrap,.nav .wrap,.hdr .wrap{min-height:84px}
 @media(max-width:900px){.hero .slogan{margin:6px auto 16px;font-size:min(4.2vw,1.3rem);transform-origin:center}}
 @keyframes sloganLicht{0%,15%{background-position:100% 0}85%,100%{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){.slogan{animation:none}}
+
+/* Monoblock: actieprijzen (kaarten bovenaan en prijsblok per toestel) */
+.actie-tag{display:inline-flex;align-items:center;gap:.5em;margin:0;padding:7px 13px;border-radius:9px;background:#C2410C;color:#fff;font-family:var(--fd);font-weight:800;font-size:1rem;line-height:1.15;transform:rotate(-1.5deg);transform-origin:left center}
+.actie-tag em{font-style:normal;font-weight:700;padding-left:.55em;border-left:2px solid rgba(255,255,255,.5)}
+.mono-h .hm-t{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:4px}
+.mono-h .hm-b .hm-p{font-family:var(--fd);font-weight:800;font-size:1.4rem;line-height:1.15;color:#C2410C;margin-top:3px}
+.mono-h .hm-n{grid-column:1/-1;margin:0;font-size:.88rem;color:var(--ink2)}
+.prijsblok{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 22px;margin-top:18px;padding:16px 18px;border:2px solid #C2410C;border-radius:14px;background:var(--white)}
+.prijsblok p{margin:0}
+.prijsblok .actie-tag{grid-column:1/-1;justify-self:start;margin-bottom:4px}
+.pb-p{font-family:var(--fd);font-weight:800;font-size:2.3rem;line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.pb-t{font-size:.92rem;line-height:1.45;color:var(--ink2)}
+@media(max-width:760px){.prijsblok{grid-template-columns:1fr;gap:10px}.prijsblok .gaknop{justify-self:start;margin-top:4px}}
