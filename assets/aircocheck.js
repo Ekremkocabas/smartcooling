@@ -189,7 +189,7 @@
     return '<h2>Welk systeem zoekt u?</h2><p class="small">Twijfelt u? Kies de standaardoptie, wij bekijken het ter plaatse.</p>' +
       '<div class="acbig">' +
       big("systeem", SPLIT, "Standaardoptie", "De klassieke oplossing: stil binnen, zuinig, voor één of meerdere ruimtes.") +
-      big("systeem", MONO, "", "Kies dit als een buitenunit niet mogelijk is via syndicus of verhuurder, of als u een buitenunit niet mooi vindt. Voordeel: geen koelleidingen, geen buitenunit, meestal binnen 1 week geplaatst.") +
+      big("systeem", MONO, "", "Kies dit als een buitenunit niet mogelijk is via syndicus of verhuurder, of als u een buitenunit niet mooi vindt. Voordeel: geen koelleidingen, geen buitenunit, geplaatst ongeveer 2 weken na uw akkoord.") +
       "</div>";
   }
   function big(k, v, tag, txt) {
@@ -284,7 +284,7 @@
     var h = '<h2>Uw richtprijs</h2><p class="small">Standaardplaatsing per toestel: boringen, condensafvoer, standaard roosters, aansluiting op het stopcontact, testen en uitleg. Diamantboring droog met stofafzuiging.</p><table class="actbl">';
     L.rows.forEach(function (r) { h += "<tr><td>" + esc(r.t) + (r.pi != null ? " <small>(incl. 6 % btw)</small>" : r.p != null || /€/.test(r.txt || "") ? " <small>(excl. btw)</small>" : "") + "</td><td>" + (r.pi != null ? eur(r.pi) : r.p == null ? (r.txt || "—") : eur(r.p)) + "</td></tr>"; });
     h += '<tr class="tot"><td>Richtprijs incl. 6 % btw (' + L.act.length + " toestel" + (L.act.length > 1 ? "len" : "") + (L.exTot ? ", extra's + 6 % btw" : "") + ")</td><td>" + eur(L.totAll) + "</td></tr></table>";
-    h += '<p class="acnote">Toestelprijzen <b>incl. 6 % btw en standaardplaatsing</b> (particulier, woning). Extra\'s staan <b>excl. btw</b>. Bedrijven: 21 % btw. Definitieve prijs na gratis plaatsbezoek. Meestal <b>binnen 1 week geplaatst</b>.</p>';
+    h += '<p class="acnote">Toestelprijzen <b>incl. 6 % btw en standaardplaatsing</b> (particulier, woning). Extra\'s staan <b>excl. btw</b>. Bedrijven: 21 % btw. Definitieve prijs na gratis plaatsbezoek. Geplaatst <b>ongeveer 2 weken na uw akkoord</b>.</p>';
     return h;
   }
   function inp(f, label, type, ac, extra) {
@@ -306,7 +306,7 @@
       var krasBlok = (S.kras && KRAS) ? '<div class="ackraswin"><span>KRASKAART · ACTIE NOV &amp; DEC</span><b>€ ' + KRAS.a + '</b><em>extra korting is vastgelegd</em><small>U hoeft niets te bewaren: de korting staat bij uw aanvraag en wordt verrekend in uw offerte (volledig bij een offerte boven € 2.000; anders deels korting en de rest als tegoed op uw eerste onderhoud), volgens de <a href="/kras/#voorwaarden" target="_blank" rel="noopener">voorwaarden</a>.</small><a class="btn p" href="https://www.instagram.com/smartcooling.be/" target="_blank" rel="noopener">Volg ons op Instagram</a></div>' : "";
     return '<div class="acdone">' + krasBlok + '<h2>Bedankt, ' + esc(S.c.voornaam) + '!</h2>' +
         '<p class="lead">Uw offerte voor ' + L.act.length + " monoblock" + (L.act.length > 1 ? "s" : "") + " (richtprijs <b>" + eur(L.totAll) + "</b> incl. 6 % btw) komt nu in uw mailbox.</p>" +
-        '<h3>Zo gaat het verder</h3><ul class="acnext"><li><b>Uw aanvraag is goed ontvangen.</b> U ontvangt uw offerte per e-mail.</li><li><b>Wij bellen u binnen 1 werkdag</b> om het gratis plaatsbezoek in te plannen (' + esc(S.dagdeel.toLowerCase()) + ').</li><li><b>Stuur ons ondertussen een paar foto\'s</b>: de muur binnen waar het toestel komt en dezelfde muur langs buiten. Via WhatsApp of als antwoord op onze mail.</li><li><b>Wij bevestigen uw prijs</b> na het plaatsbezoek. Meestal binnen 1 week geplaatst.</li></ul>' +
+        '<h3>Zo gaat het verder</h3><ul class="acnext"><li><b>Uw aanvraag is goed ontvangen.</b> U ontvangt uw offerte per e-mail.</li><li><b>Wij bellen u binnen 1 werkdag</b> om het gratis plaatsbezoek in te plannen (' + esc(S.dagdeel.toLowerCase()) + ').</li><li><b>Stuur ons ondertussen een paar foto\'s</b>: de muur binnen waar het toestel komt en dezelfde muur langs buiten. Via WhatsApp of als antwoord op onze mail.</li><li><b>Wij bevestigen uw prijs</b> na het plaatsbezoek. Wij plaatsen ongeveer 2 weken na uw akkoord.</li></ul>' +
         '<p><a href="https://wa.me/32470961121" class="btn p" target="_blank" rel="noopener">Foto\'s sturen via WhatsApp</a></p>' +
         '<p class="small">Uw prijs ligt altijd vast vóór de plaatsing. Na de installatie komen er nooit extra kosten.</p>' +
         '<p><a href="/monoblock-airco/" class="btn s">Meer over de Nuova Polar monoblock</a></p></div>';
